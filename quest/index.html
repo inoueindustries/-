@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_BUILD = "2222441bf6";
+<script>window.QS_STANDALONE = true; window.QS_BUILD = "b74133cbdf";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -143,6 +143,13 @@
   .outfits .pic { display: block; height: 100px; overflow: hidden; position: relative; }
   .outfits .pic img { position: absolute; left: 50%; top: -18px; height: 124px; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
   .outfits .pic img.bust { top: 4px; height: 92px; }
+  .outfits .pic img.head { top: -6px; height: 250px; }
+  .dz-prev { display: grid; place-items: center; margin: 0 0 8px; }
+  .dz-prev .pic { height: 150px; width: 140px; }
+  .dz-prev .pic img { top: -6px; height: 160px; }
+  .dz-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 10px; }
+  .dz-tabs button { font: inherit; font-size: 12px; padding: 6px 0; border-radius: 6px; border: 2px solid #2a3366; background: #0b1236; color: var(--text); cursor: pointer; }
+  .dz-tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
   .outfits small { display: block; font-size: 11px; line-height: 1.3; }
   @media (prefers-reduced-motion: reduce) { .heroart .outfit { animation: none; } }
   .heroart .job { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 11px; color: var(--cyan); background: rgba(4,5,12,.78); padding: 1px 2px; white-space: nowrap; overflow: hidden; }
@@ -1905,18 +1912,25 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
   // そのほかの ふく：images/outfits/（立ち姿の1枚絵。配布版には ない）
   var RAW_BASE = 'https://raw.githubusercontent.com/inoueindustries/-/main/%E7%AD%8B%E3%83%88%E3%83%AC%E5%86%92%E9%99%BA%E8%80%85%E3%82%B9%E3%83%86%E3%83%BC%E3%82%BF%E3%82%B9/images/';
   var OUTFIT_BASE = RAW_BASE + 'outfits/';
-  var CHAR_BASE = window.QS_STANDALONE ? 'chars/' : RAW_BASE + 'chars/';
   var OUTFITS = /*@@OUTFITS@@*/null;
-  var CHARS = /*@@CHARS@@*/null;
   var DIST = !!window.QS_DIST;
-  var CHAR_LIST = [
-    { id: 'c1', name: 'ツンツンがみ', sex: '男性' },
-    { id: 'c2', name: 'ぼうず', sex: '男性' },
-    { id: 'c3', name: 'メガネ', sex: '男性' },
-    { id: 'c4', name: 'ポニーテール', sex: '女性' },
-    { id: 'c5', name: 'ボブ', sex: '女性' },
-    { id: 'c6', name: 'ロングヘア', sex: '女性' }
+  // キャラづくり（パーツ方式）：体（男性・女性）× 服 × 顔 × 髪型 × 色。images/parts/ の部品を 重ねて 1枚の絵に する
+  //   体：body/<体>-<服>/<コマ>.png（頭なし）、顔：face/<ID>/<もとのコマ>.png、髪：hair/・hairback/（体の うしろ）
+  //   位置：parts.json（体の あご・中心と、部品の あご・中心）。むかしの 6人（c1〜c6）の 顔・髪も 部品に なっている
+  var PARTS = {"bodies":{"f-gi":{"stand":{"cx":105.0,"chin":84.5,"v":"f","e":"n"},"pullup-0":{"cx":102.5,"chin":109.0,"v":"f","e":"n"},"pullup-1":{"cx":102.0,"chin":55.5,"v":"f","e":"n"},"pullup-2":{"cx":102.8,"chin":51.5,"v":"f","e":"e"},"pullup-3":{"cx":103.0,"chin":53.5,"v":"f","e":"n"},"pushup-0":{"cx":49.0,"chin":169.5,"v":"s","e":"n"},"pushup-1":{"cx":47.2,"chin":177.0,"v":"s","e":"n"},"pushup-2":{"cx":46.2,"chin":188.0,"v":"s","e":"e"},"pushup-3":{"cx":48.2,"chin":169.0,"v":"s","e":"n"},"squat-0":{"cx":103.5,"chin":85.5,"v":"f","e":"n"},"squat-1":{"cx":103.8,"chin":101.0,"v":"f","e":"n"},"squat-2":{"cx":100.2,"chin":121.0,"v":"f","e":"e"},"squat-3":{"cx":100.8,"chin":101.5,"v":"f","e":"n"}},"f-hoodie":{"stand":{"cx":107.2,"chin":83.5,"v":"f","e":"n"},"pullup-0":{"cx":103.2,"chin":100.5,"v":"f","e":"n"},"pullup-1":{"cx":103.5,"chin":59.5,"v":"f","e":"n"},"pullup-2":{"cx":104.8,"chin":45.5,"v":"f","e":"e"},"pullup-3":{"cx":103.8,"chin":57.5,"v":"f","e":"n"},"pushup-0":{"cx":51.5,"chin":160.5,"v":"s","e":"n"},"pushup-1":{"cx":48.2,"chin":168.5,"v":"s","e":"n"},"pushup-2":{"cx":46.8,"chin":183.5,"v":"s","e":"e"},"pushup-3":{"cx":49.5,"chin":166.0,"v":"s","e":"n"},"squat-0":{"cx":103.0,"chin":81.5,"v":"f","e":"n"},"squat-1":{"cx":103.8,"chin":96.5,"v":"f","e":"n"},"squat-2":{"cx":103.8,"chin":118.0,"v":"f","e":"e"},"squat-3":{"cx":104.8,"chin":99.0,"v":"f","e":"n"}},"f-tank":{"stand":{"cx":103.5,"chin":85.0,"v":"f","e":"n"},"pullup-0":{"cx":103.0,"chin":105.5,"v":"f","e":"n"},"pullup-1":{"cx":103.0,"chin":65.5,"v":"f","e":"n"},"pullup-2":{"cx":102.0,"chin":52.0,"v":"f","e":"e"},"pullup-3":{"cx":104.0,"chin":63.5,"v":"f","e":"n"},"pushup-0":{"cx":48.2,"chin":165.0,"v":"s","e":"n"},"pushup-1":{"cx":46.2,"chin":173.5,"v":"s","e":"n"},"pushup-2":{"cx":45.2,"chin":191.5,"v":"s","e":"e"},"pushup-3":{"cx":47.0,"chin":171.5,"v":"s","e":"n"},"squat-0":{"cx":100.8,"chin":82.5,"v":"f","e":"n"},"squat-1":{"cx":101.5,"chin":98.5,"v":"f","e":"n"},"squat-2":{"cx":97.5,"chin":116.5,"v":"f","e":"e"},"squat-3":{"cx":99.5,"chin":100.5,"v":"f","e":"n"}},"f-trunks":{"stand":{"cx":104.8,"chin":85.5,"v":"f","e":"n"},"pullup-0":{"cx":102.0,"chin":105.0,"v":"f","e":"n"},"pullup-1":{"cx":102.0,"chin":55.0,"v":"f","e":"n"},"pullup-2":{"cx":103.2,"chin":47.5,"v":"f","e":"e"},"pullup-3":{"cx":102.8,"chin":55.0,"v":"f","e":"n"},"pushup-0":{"cx":49.8,"chin":162.0,"v":"s","e":"n"},"pushup-1":{"cx":47.2,"chin":170.5,"v":"s","e":"n"},"pushup-2":{"cx":45.8,"chin":185.0,"v":"s","e":"e"},"pushup-3":{"cx":47.8,"chin":168.5,"v":"s","e":"n"},"squat-0":{"cx":102.8,"chin":84.0,"v":"f","e":"n"},"squat-1":{"cx":104.0,"chin":99.5,"v":"f","e":"n"},"squat-2":{"cx":100.2,"chin":119.5,"v":"f","e":"e"},"squat-3":{"cx":100.8,"chin":100.5,"v":"f","e":"n"}},"f-tshirt":{"stand":{"cx":105.0,"chin":85.5,"v":"f","e":"n"},"pullup-0":{"cx":103.5,"chin":104.0,"v":"f","e":"n"},"pullup-1":{"cx":100.5,"chin":62.0,"v":"f","e":"n"},"pullup-2":{"cx":100.8,"chin":48.5,"v":"f","e":"e"},"pullup-3":{"cx":99.2,"chin":62.5,"v":"f","e":"n"},"pushup-0":{"cx":49.2,"chin":164.5,"v":"s","e":"n"},"pushup-1":{"cx":47.2,"chin":173.5,"v":"s","e":"n"},"pushup-2":{"cx":46.8,"chin":189.0,"v":"s","e":"e"},"pushup-3":{"cx":48.0,"chin":171.5,"v":"s","e":"n"},"squat-0":{"cx":100.2,"chin":84.5,"v":"f","e":"n"},"squat-1":{"cx":102.0,"chin":101.0,"v":"f","e":"n"},"squat-2":{"cx":98.5,"chin":122.0,"v":"f","e":"e"},"squat-3":{"cx":101.5,"chin":102.0,"v":"f","e":"n"}},"m-gi":{"stand":{"cx":103.5,"chin":87.0,"v":"f","e":"n"},"pullup-0":{"cx":104.2,"chin":97.5,"v":"f","e":"n"},"pullup-1":{"cx":104.2,"chin":53.0,"v":"f","e":"n"},"pullup-2":{"cx":105.5,"chin":36.0,"v":"f","e":"e"},"pullup-3":{"cx":103.8,"chin":52.0,"v":"f","e":"n"},"pushup-0":{"cx":47.8,"chin":162.5,"v":"s","e":"n"},"pushup-1":{"cx":47.0,"chin":176.0,"v":"s","e":"n"},"pushup-2":{"cx":45.5,"chin":190.5,"v":"s","e":"e"},"pushup-3":{"cx":48.0,"chin":175.0,"v":"s","e":"n"},"squat-0":{"cx":104.8,"chin":79.5,"v":"f","e":"n"},"squat-1":{"cx":103.2,"chin":98.5,"v":"f","e":"n"},"squat-2":{"cx":104.8,"chin":118.0,"v":"f","e":"e"},"squat-3":{"cx":105.0,"chin":99.0,"v":"f","e":"n"}},"m-hoodie":{"stand":{"cx":102.8,"chin":84.5,"v":"f","e":"n"},"pullup-0":{"cx":104.8,"chin":99.0,"v":"f","e":"n"},"pullup-1":{"cx":104.0,"chin":52.5,"v":"f","e":"n"},"pullup-2":{"cx":105.8,"chin":47.5,"v":"f","e":"e"},"pullup-3":{"cx":104.2,"chin":52.5,"v":"f","e":"n"},"pushup-0":{"cx":48.0,"chin":159.0,"v":"s","e":"n"},"pushup-1":{"cx":48.2,"chin":170.5,"v":"s","e":"n"},"pushup-2":{"cx":46.8,"chin":187.5,"v":"s","e":"e"},"pushup-3":{"cx":48.8,"chin":168.5,"v":"s","e":"n"},"squat-0":{"cx":103.2,"chin":81.0,"v":"f","e":"n"},"squat-1":{"cx":102.8,"chin":99.0,"v":"f","e":"n"},"squat-2":{"cx":103.5,"chin":121.0,"v":"f","e":"e"},"squat-3":{"cx":105.0,"chin":99.0,"v":"f","e":"n"}},"m-tank":{"stand":{"cx":102.5,"chin":84.5,"v":"f","e":"n"},"pullup-0":{"cx":104.2,"chin":107.0,"v":"f","e":"n"},"pullup-1":{"cx":103.2,"chin":63.0,"v":"f","e":"n"},"pullup-2":{"cx":103.2,"chin":51.0,"v":"f","e":"e"},"pullup-3":{"cx":103.2,"chin":63.0,"v":"f","e":"n"},"pushup-0":{"cx":48.0,"chin":161.0,"v":"s","e":"n"},"pushup-1":{"cx":46.5,"chin":171.5,"v":"s","e":"n"},"pushup-2":{"cx":44.5,"chin":190.0,"v":"s","e":"e"},"pushup-3":{"cx":48.5,"chin":170.0,"v":"s","e":"n"},"squat-0":{"cx":101.2,"chin":82.0,"v":"f","e":"n"},"squat-1":{"cx":102.8,"chin":101.0,"v":"f","e":"n"},"squat-2":{"cx":103.8,"chin":123.5,"v":"f","e":"e"},"squat-3":{"cx":102.5,"chin":101.0,"v":"f","e":"n"}},"m-trunks":{"stand":{"cx":101.8,"chin":86.0,"v":"f","e":"n"},"pullup-0":{"cx":104.0,"chin":99.5,"v":"f","e":"n"},"pullup-1":{"cx":102.5,"chin":55.5,"v":"f","e":"n"},"pullup-2":{"cx":103.0,"chin":45.5,"v":"f","e":"e"},"pullup-3":{"cx":102.2,"chin":56.5,"v":"f","e":"n"},"pushup-0":{"cx":47.0,"chin":159.0,"v":"s","e":"n"},"pushup-1":{"cx":47.5,"chin":172.0,"v":"s","e":"n"},"pushup-2":{"cx":47.2,"chin":191.0,"v":"s","e":"e"},"pushup-3":{"cx":48.8,"chin":169.5,"v":"s","e":"n"},"squat-0":{"cx":103.8,"chin":82.0,"v":"f","e":"n"},"squat-1":{"cx":103.0,"chin":101.0,"v":"f","e":"n"},"squat-2":{"cx":104.8,"chin":123.0,"v":"f","e":"e"},"squat-3":{"cx":104.8,"chin":101.0,"v":"f","e":"n"}},"m-tshirt":{"stand":{"cx":101.8,"chin":84.0,"v":"f","e":"n"},"pullup-0":{"cx":105.0,"chin":100.0,"v":"f","e":"n"},"pullup-1":{"cx":101.8,"chin":58.0,"v":"f","e":"n"},"pullup-2":{"cx":106.5,"chin":37.5,"v":"f","e":"e"},"pullup-3":{"cx":103.0,"chin":59.0,"v":"f","e":"n"},"pushup-0":{"cx":49.8,"chin":161.0,"v":"s","e":"n"},"pushup-1":{"cx":50.0,"chin":173.0,"v":"s","e":"n"},"pushup-2":{"cx":48.2,"chin":191.0,"v":"s","e":"e"},"pushup-3":{"cx":51.2,"chin":170.5,"v":"s","e":"n"},"squat-0":{"cx":102.0,"chin":83.0,"v":"f","e":"n"},"squat-1":{"cx":101.5,"chin":102.5,"v":"f","e":"n"},"squat-2":{"cx":103.0,"chin":123.5,"v":"f","e":"e"},"squat-3":{"cx":103.2,"chin":102.5,"v":"f","e":"n"}}},"faces":{"c1":{"squat-0":{"face":{"cx":101.8,"chin":93.9,"top":53.4,"x":80,"y":52}},"squat-2":{"face":{"cx":102.4,"chin":131.0,"top":92.8,"x":80,"y":92}},"pushup-0":{"face":{"cx":66.4,"chin":194.0,"top":153.0,"x":45,"y":152}},"pushup-2":{"face":{"cx":65.8,"chin":224.4,"top":185.6,"x":44,"y":184}}},"c2":{"squat-0":{"face":{"cx":90.6,"chin":75.9,"top":38.2,"x":68,"y":37}},"squat-2":{"face":{"cx":88.6,"chin":108.1,"top":70.7,"x":66,"y":70}},"pushup-0":{"face":{"cx":49.2,"chin":153.4,"top":120.1,"x":28,"y":119}},"pushup-2":{"face":{"cx":45.6,"chin":171.4,"top":138.7,"x":24,"y":138}}},"c3":{"squat-0":{"face":{"cx":91.0,"chin":82.5,"top":43.0,"x":69,"y":42}},"squat-2":{"face":{"cx":97.8,"chin":126.2,"top":83.7,"x":47,"y":83}},"pushup-0":{"face":{"cx":56.4,"chin":156.6,"top":115.2,"x":35,"y":115}},"pushup-2":{"face":{"cx":54.3,"chin":171.0,"top":130.9,"x":33,"y":121}}},"c4":{"squat-0":{"face":{"cx":111.3,"chin":99.8,"top":59.4,"x":89,"y":58}},"squat-2":{"face":{"cx":105.0,"chin":132.5,"top":89.0,"x":83,"y":88}},"pushup-0":{"face":{"cx":64.0,"chin":187.5,"top":146.0,"x":43,"y":145}},"pushup-2":{"face":{"cx":60.7,"chin":203.4,"top":161.9,"x":39,"y":161}}},"c5":{"squat-0":{"face":{"cx":107.2,"chin":91.6,"top":47.6,"x":84,"y":46}},"squat-2":{"face":{"cx":102.1,"chin":132.0,"top":88.0,"x":80,"y":87}},"pushup-0":{"face":{"cx":64.0,"chin":185.6,"top":139.1,"x":43,"y":138}},"pushup-2":{"face":{"cx":57.6,"chin":200.3,"top":156.2,"x":36,"y":155}}},"c6":{"squat-0":{"face":{"cx":96.5,"chin":85.5,"top":43.9,"x":74,"y":43}},"squat-2":{"face":{"cx":99.3,"chin":126.1,"top":82.6,"x":77,"y":81}},"pushup-0":{"face":{"cx":50.7,"chin":154.1,"top":119.7,"x":29,"y":119}},"pushup-2":{"face":{"cx":48.7,"chin":177.7,"top":139.4,"x":27,"y":139}}}},"hairs":{"c1":{"squat-0":{"hair":{"cx":101.8,"chin":93.9,"top":53.4,"x":73,"y":40},"hairback":{"cx":101.8,"chin":93.9,"top":53.4}},"squat-2":{"hair":{"cx":102.4,"chin":131.0,"top":92.8,"x":72,"y":78},"hairback":{"cx":102.4,"chin":131.0,"top":92.8}},"pushup-0":{"hair":{"cx":66.4,"chin":194.0,"top":153.0,"x":33,"y":138},"hairback":{"cx":66.4,"chin":194.0,"top":153.0}},"pushup-2":{"hair":{"cx":65.8,"chin":224.4,"top":185.6,"x":31,"y":166},"hairback":{"cx":65.8,"chin":224.4,"top":185.6}}},"c2":{"squat-0":{"hair":{"cx":90.6,"chin":75.9,"top":38.2,"x":70,"y":36},"hairback":{"cx":90.6,"chin":75.9,"top":38.2}},"squat-2":{"hair":{"cx":88.6,"chin":108.1,"top":70.7,"x":68,"y":68},"hairback":{"cx":88.6,"chin":108.1,"top":70.7}},"pushup-0":{"hair":{"cx":49.2,"chin":153.4,"top":120.1,"x":28,"y":117},"hairback":{"cx":49.2,"chin":153.4,"top":120.1}},"pushup-2":{"hair":{"cx":45.6,"chin":171.4,"top":138.7,"x":24,"y":136},"hairback":{"cx":45.6,"chin":171.4,"top":138.7}}},"c3":{"squat-0":{"hair":{"cx":91.0,"chin":82.5,"top":43.0,"x":60,"y":36},"hairback":{"cx":91.0,"chin":82.5,"top":43.0}},"squat-2":{"hair":{"cx":97.8,"chin":126.2,"top":83.7,"x":65,"y":77},"hairback":{"cx":97.8,"chin":126.2,"top":83.7}},"pushup-0":{"hair":{"cx":56.4,"chin":156.6,"top":115.2,"x":26,"y":110},"hairback":{"cx":56.4,"chin":156.6,"top":115.2}},"pushup-2":{"hair":{"cx":54.3,"chin":171.0,"top":130.9,"x":23,"y":124},"hairback":{"cx":54.3,"chin":171.0,"top":130.9}}},"c4":{"squat-0":{"hair":{"cx":111.3,"chin":99.8,"top":59.4,"x":66,"y":41},"hairback":{"cx":111.3,"chin":99.8,"top":59.4,"x":69,"y":105}},"squat-2":{"hair":{"cx":105.0,"chin":132.5,"top":89.0,"x":61,"y":72},"hairback":{"cx":105.0,"chin":132.5,"top":89.0,"x":66,"y":137}},"pushup-0":{"hair":{"cx":64.0,"chin":187.5,"top":146.0,"x":33,"y":127},"hairback":{"cx":64.0,"chin":187.5,"top":146.0}},"pushup-2":{"hair":{"cx":60.7,"chin":203.4,"top":161.9,"x":28,"y":143},"hairback":{"cx":60.7,"chin":203.4,"top":161.9}}},"c5":{"squat-0":{"hair":{"cx":107.2,"chin":91.6,"top":47.6,"x":70,"y":41},"hairback":{"cx":107.2,"chin":91.6,"top":47.6}},"squat-2":{"hair":{"cx":102.1,"chin":132.0,"top":88.0,"x":65,"y":82},"hairback":{"cx":102.1,"chin":132.0,"top":88.0}},"pushup-0":{"hair":{"cx":64.0,"chin":185.6,"top":139.1,"x":30,"y":132},"hairback":{"cx":64.0,"chin":185.6,"top":139.1}},"pushup-2":{"hair":{"cx":57.6,"chin":200.3,"top":156.2,"x":23,"y":150},"hairback":{"cx":57.6,"chin":200.3,"top":156.2}}},"c6":{"squat-0":{"hair":{"cx":96.5,"chin":85.5,"top":43.9,"x":71,"y":38},"hairback":{"cx":96.5,"chin":85.5,"top":43.9,"x":63,"y":92}},"squat-2":{"hair":{"cx":99.3,"chin":126.1,"top":82.6,"x":69,"y":76},"hairback":{"cx":99.3,"chin":126.1,"top":82.6,"x":62,"y":131}},"pushup-0":{"hair":{"cx":50.7,"chin":154.1,"top":119.7,"x":28,"y":113},"hairback":{"cx":50.7,"chin":154.1,"top":119.7}},"pushup-2":{"hair":{"cx":48.7,"chin":177.7,"top":139.4,"x":25,"y":132},"hairback":{"cx":48.7,"chin":177.7,"top":139.4}}}}};
+  var PARTS_IMG = /*@@PARTSIMG@@*/null;   // claude.ai のページでは 絵を data URI で うめこむ
+  var PARTS_BASE = window.QS_STANDALONE ? 'parts/' : RAW_BASE + 'parts/';
+  var CHAR_LIST = [   // むかしの キャラ（えらんでいた人は、同じ 顔・髪で パーツに おきかえる）
+    { id: 'c1', name: 'ツンツンがみ', sex: 'm' }, { id: 'c2', name: 'ぼうず', sex: 'm' }, { id: 'c3', name: 'メガネ', sex: 'm' },
+    { id: 'c4', name: 'ポニーテール', sex: 'f' }, { id: 'c5', name: 'ボブ', sex: 'f' }, { id: 'c6', name: 'ロングヘア', sex: 'f' }
   ];
+  var BODY_LIST = [{ id: 'm', name: 'だんせい' }, { id: 'f', name: 'じょせい' }];
+  var WEAR_LIST = [
+    { id: 'tshirt', name: 'Tシャツ' }, { id: 'tank', name: 'タンクトップ' }, { id: 'hoodie', name: 'パーカー' },
+    { id: 'gi', name: 'どうぎ' }, { id: 'trunks', name: 'トランクス' }
+  ];
+  var FACE_NAMES = { c1: 'キリッ', c2: 'ふとまゆ', c3: 'メガネ', c4: 'ぱっちり', c5: 'にこにこ', c6: 'すっきり', n1: 'するどい', n2: 'ねむそう', n3: 'キラキラ', n4: 'クール' };
+  var HAIR_NAMES = { c1: 'ツンツン', c2: 'ぼうず', c3: 'ウェーブ', c4: 'ポニーテール', c5: 'ボブ', c6: 'ロング＋バンド', n1: 'ツーブロック', n2: 'マッシュ', n3: 'おだんご', n4: 'ショート' };
   // 服の色：緑の部分の 色あい(h)・あざやかさ(s)・明るさ(v) を かえる。null は もとの緑
   var COLOR_LIST = [
     { id: 'green', name: 'みどり', sw: '#1faa59', t: null },
@@ -1929,6 +1943,24 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
     { id: 'black', name: 'くろ', sw: '#2b2d33', t: [0, 0, 0.5] },
     { id: 'white', name: 'しろ', sw: '#e9ecf1', t: [0, 0, 1.9] }
   ];
+  // 髪の色：もとの色 か、明るさを のこして ぬりかえる
+  var HAIRC_LIST = [
+    { id: 'orig', name: 'もとの いろ', sw: 'linear-gradient(135deg,#2a2a33 50%,#8a5a35 50%)', c: null },
+    { id: 'black', name: 'くろ', sw: '#26262e', c: [52, 52, 62] },
+    { id: 'brown', name: 'ちゃいろ', sw: '#7a4a2a', c: [122, 78, 46] },
+    { id: 'blond', name: 'きんいろ', sw: '#e8c160', c: [226, 186, 96] },
+    { id: 'red', name: 'あかがみ', sw: '#b8402c', c: [180, 64, 44] },
+    { id: 'silver', name: 'ぎんいろ', sw: '#c9ccd6', c: [196, 200, 212] },
+    { id: 'blue', name: 'あおがみ', sw: '#3a5fc8', c: [60, 96, 200] },
+    { id: 'pink', name: 'ももいろ', sw: '#e889b4', c: [228, 136, 178] }
+  ];
+  // 肌の色：[あざやかさ, 明るさ, 色あい] の かけ算
+  var SKIN_LIST = [
+    { id: 'orig', name: 'ふつう', sw: '#f3c79e', t: null },
+    { id: 'fair', name: 'しろめ', sw: '#f8dcc4', t: [0.75, 1.06, 0] },
+    { id: 'tan', name: 'こんがり', sw: '#d79a6a', t: [1.25, 0.86, -0.005] },
+    { id: 'brown', name: 'ブラウン', sw: '#9a6440', t: [1.3, 0.62, -0.01] }
+  ];
   var OUTFIT_LIST = DIST ? [] : [
     { id: 'armor', name: 'あかい よろい' },
     { id: 'white_tank', name: '白タンクトップ' },
@@ -1937,67 +1969,140 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
     { id: 'hero_cape', name: 'ヒーローマント' },
     { id: 'running', name: 'ランニングウェア' }
   ];
-  var OUTFIT_KEY = 'qs.outfit', COLOR_KEY = 'qs.color', outfitId = DIST ? 'c1' : 'armor', colorId = 'green';
-  function isChar(id) { return /^c\d$/.test(id || ''); }
-  function knownLook(id) { return isChar(id) && CHAR_LIST.some(function (c) { return c.id === id; }) || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
+  var OUTFIT_KEY = 'qs.outfit', COLOR_KEY = 'qs.color', LOOK_KEY = 'qs.look';
+  var outfitId = DIST ? 'parts' : 'armor', colorId = 'green';
+  var look = { b: 'm', w: 'tshirt', f: 'c1', h: 'c1', hc: 'orig', s: 'orig' };
+  function isParts(id) { return id === 'parts' && !!PARTS; }
+  function isChar(id) { return isParts(id); }
+  function knownLook(id) { return id === 'parts' || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
+  function inList(list, id) { return list.some(function (x) { return x.id === id; }); }
+  function partIds(kind) { return PARTS ? Object.keys(PARTS[kind]) : []; }
+  function fixLook() {
+    if (!inList(BODY_LIST, look.b)) look.b = 'm';
+    if (!inList(WEAR_LIST, look.w) || !(PARTS && PARTS.bodies[look.b + '-' + look.w])) look.w = 'tshirt';
+    if (partIds('faces').indexOf(look.f) < 0) look.f = partIds('faces')[0] || 'c1';
+    if (partIds('hairs').indexOf(look.h) < 0) look.h = partIds('hairs')[0] || 'c1';
+    if (!inList(HAIRC_LIST, look.hc)) look.hc = 'orig';
+    if (!inList(SKIN_LIST, look.s)) look.s = 'orig';
+  }
   try {
-    var ov = localStorage.getItem(OUTFIT_KEY); if (knownLook(ov)) outfitId = ov;
-    var cv = localStorage.getItem(COLOR_KEY); if (COLOR_LIST.some(function (c) { return c.id === cv; })) colorId = cv;
+    var ov = localStorage.getItem(OUTFIT_KEY);
+    var oldc = CHAR_LIST.filter(function (c) { return c.id === ov; })[0];
+    if (oldc) { look.b = oldc.sex; look.f = oldc.id; look.h = oldc.id; ov = 'parts'; }   // むかしの キャラ → 同じ 顔・髪の パーツ
+    if (knownLook(ov)) outfitId = ov;
+    var cv = localStorage.getItem(COLOR_KEY); if (inList(COLOR_LIST, cv)) colorId = cv;
+    var lv0 = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); if (lv0 && typeof lv0 === 'object') Object.keys(look).forEach(function (k) { if (typeof lv0[k] === 'string') look[k] = lv0[k]; });
   } catch (e) {}
-  function charRaw(id, k, i) {
-    if (CHARS && CHARS[id]) return k === 'stand' ? CHARS[id].stand : CHARS[id][k][i];
-    return CHAR_BASE + id + '/' + (k === 'stand' ? 'stand' : k + '-' + i) + '.png';
-  }
-  // ぬりかえ：できた絵は おぼえておく（つぎからは すぐ出る）
-  var tintCache = {}, tintWait = {};
+  if (outfitId === 'parts' && !PARTS) outfitId = DIST ? 'parts' : 'armor';
+  fixLook();
   function colorOf(id) { return COLOR_LIST.filter(function (c) { return c.id === id; })[0] || COLOR_LIST[0]; }
-  function tintNow(src, cid) { var c = colorOf(cid); return c.t ? (tintCache[src + '|' + cid] || null) : src; }
-  function tint(src, cid, cb) {
-    var c = colorOf(cid), key = src + '|' + cid;
-    if (!c.t) { if (cb) cb(src); return; }
-    if (tintCache[key]) { if (cb) cb(tintCache[key]); return; }
-    if (tintWait[key]) { if (cb) tintWait[key].push(cb); return; }
-    tintWait[key] = cb ? [cb] : [];
-    var img = new Image();
-    if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      var out = src;
+  function partUrl(path) { return PARTS_IMG ? PARTS_IMG[path] : PARTS_BASE + path; }
+  var imgCache = {};
+  function loadImg(path) {
+    if (imgCache[path]) return imgCache[path];
+    imgCache[path] = new Promise(function (ok) {
+      var im = new Image(); var u = partUrl(path);
+      if (/^https?:/.test(u)) im.crossOrigin = 'anonymous';
+      im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
+    });
+    return imgCache[path];
+  }
+  // HSV の まま 色を かえる（服の緑・肌）
+  function rgb2hsv(r, g, b) {
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx, s = mx ? (mx - mn) / mx : 0, h = 0;
+    if (mx !== mn) { if (mx === r) h = ((g - b) / (mx - mn)) % 6; else if (mx === g) h = (b - r) / (mx - mn) + 2; else h = (r - g) / (mx - mn) + 4; h /= 6; if (h < 0) h += 1; }
+    return [h, s, v];
+  }
+  function hsv2rgb(h, s, v) {
+    h = ((h % 1) + 1) % 1; var hi = Math.floor(h * 6), f = h * 6 - hi, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+    switch (hi % 6) { case 0: return [v, t, p]; case 1: return [q, v, p]; case 2: return [p, v, t]; case 3: return [p, q, v]; case 4: return [t, p, v]; default: return [v, p, q]; }
+  }
+  function recolorBody(d, cloth, skin) {   // 服の緑 → えらんだ色、肌 → えらんだ肌の色
+    var p = d.data;
+    for (var q = 0; q < p.length; q += 4) {
+      if (p[q + 3] < 128) continue;
+      var hsv = rgb2hsv(p[q] / 255, p[q + 1] / 255, p[q + 2] / 255), h = hsv[0], s = hsv[1], v = hsv[2], out = null;
+      if (cloth && h >= 0.25 && h <= 0.49 && s >= 0.28 && v >= 0.12) {
+        var ns = Math.min(1, s * cloth[1]), nv = Math.min(1, v * cloth[2]);
+        if (cloth[1] === 0 && cloth[2] > 1) nv = Math.min(1, 0.55 + v * 0.5);
+        out = hsv2rgb(cloth[0] / 360, ns, nv);
+      } else if (skin && h > 0.02 && h < 0.13 && s > 0.12 && s < 0.62 && v > 0.45) {
+        out = hsv2rgb(h + skin[2], Math.min(1, s * skin[0]), Math.min(1, v * skin[1]));
+      }
+      if (out) { p[q] = Math.round(out[0] * 255); p[q + 1] = Math.round(out[1] * 255); p[q + 2] = Math.round(out[2] * 255); }
+    }
+  }
+  function recolorHair(cv, col) {   // 明るさを のこして ぬる（ふちの こい線は こいまま）
+    if (!col) return;
+    var cx = cv.getContext('2d'), d = cx.getImageData(0, 0, cv.width, cv.height), p = d.data, sum = 0, n = 0;
+    for (var q = 0; q < p.length; q += 4) if (p[q + 3] >= 128) { var l = 0.3 * p[q] + 0.59 * p[q + 1] + 0.11 * p[q + 2]; if (l > 40) { sum += l; n++; } }
+    var mean = n ? sum / n : 100;
+    for (var q2 = 0; q2 < p.length; q2 += 4) {
+      if (p[q2 + 3] < 128) continue;
+      var l2 = 0.3 * p[q2] + 0.59 * p[q2 + 1] + 0.11 * p[q2 + 2], k = Math.min(1.7, l2 / mean);
+      if (l2 < 30) k = l2 / mean * 0.8;
+      p[q2] = Math.min(255, Math.round(col[0] * k)); p[q2 + 1] = Math.min(255, Math.round(col[1] * k)); p[q2 + 2] = Math.min(255, Math.round(col[2] * k));
+    }
+    cx.putImageData(d, 0, 0);
+  }
+  var SRC_OF = { 'f-n': 'squat-0', 'f-e': 'squat-2', 's-n': 'pushup-0', 's-e': 'pushup-2' };
+  function lookKey(L, cid) { return [L.b, L.w, L.f, L.h, L.hc, L.s, cid].join('.'); }
+  var compCache = {}, compWait = {};
+  // 1コマを 組み立てる：髪(うしろ) → 体＋顔（服・肌を ぬる） → 髪 → けんすいの横棒
+  function compose(L, cid, frame, cb) {
+    var key = lookKey(L, cid) + '|' + frame;
+    if (compCache[key]) { if (cb) cb(compCache[key]); return; }
+    if (compWait[key]) { if (cb) compWait[key].push(cb); return; }
+    compWait[key] = cb ? [cb] : [];
+    var bset = L.b + '-' + L.w, ba = PARTS.bodies[bset][frame], src = SRC_OF[ba.v + '-' + ba.e];
+    var fa = (PARTS.faces[L.f] || {})[src] || {}, ha = (PARTS.hairs[L.h] || {})[src] || {};
+    var want = [['body', 'body/' + bset + '/' + frame + '.png']];
+    if (fa.face && fa.face.x != null) want.push(['face', 'face/' + L.f + '/' + src + '.png']);
+    if (ha.hair && ha.hair.x != null) want.push(['hair', 'hair/' + L.h + '/' + src + '.png']);
+    if (ha.hairback && ha.hairback.x != null) want.push(['back', 'hairback/' + L.h + '/' + src + '.png']);
+    if (frame.indexOf('pullup') === 0) want.push(['bar', 'body/' + bset + '/bar-' + frame.slice(-1) + '.png']);
+    Promise.all(want.map(function (w) { return loadImg(w[1]); })).then(function (ims) {
+      var got = {}; want.forEach(function (w, i) { got[w[0]] = ims[i]; });
+      var out = '';
       try {
-        var cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-        var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
-        var d = cx.getImageData(0, 0, cv.width, cv.height), p = d.data, th = c.t[0] / 360, sm = c.t[1], vm = c.t[2];
-        for (var q = 0; q < p.length; q += 4) {
-          if (p[q + 3] < 128) continue;
-          var r = p[q] / 255, g = p[q + 1] / 255, b = p[q + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx, s = mx ? (mx - mn) / mx : 0, h = 0;
-          if (mx !== mn) { if (mx === r) h = ((g - b) / (mx - mn)) % 6; else if (mx === g) h = (b - r) / (mx - mn) + 2; else h = (r - g) / (mx - mn) + 4; h /= 6; if (h < 0) h += 1; }
-          if (!(h >= 0.25 && h <= 0.49 && s >= 0.28 && v >= 0.12)) continue;   // 服の緑だけ
-          var ns = Math.min(1, s * sm), nv = Math.min(1, v * vm);
-          if (sm === 0 && vm > 1) nv = Math.min(1, 0.55 + v * 0.5);
-          var hi = Math.floor(th * 6), f = th * 6 - hi, pp = nv * (1 - ns), qq = nv * (1 - f * ns), tt = nv * (1 - (1 - f) * ns), rr, gg, bb;
-          switch (hi % 6) { case 0: rr = nv; gg = tt; bb = pp; break; case 1: rr = qq; gg = nv; bb = pp; break; case 2: rr = pp; gg = nv; bb = tt; break; case 3: rr = pp; gg = qq; bb = nv; break; case 4: rr = tt; gg = pp; bb = nv; break; default: rr = nv; gg = pp; bb = qq; }
-          p[q] = Math.round(rr * 255); p[q + 1] = Math.round(gg * 255); p[q + 2] = Math.round(bb * 255);
-        }
-        cx.putImageData(d, 0, 0); out = cv.toDataURL('image/png');
-      } catch (e) {}
-      tintCache[key] = out; var w = tintWait[key]; delete tintWait[key]; w.forEach(function (f) { f(out); });
-    };
-    img.onerror = function () { var w = tintWait[key]; delete tintWait[key]; w.forEach(function (f) { f(src); }); };
-    img.src = src;
+        var W = 210, H = 230, mk = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+        var pos = function (e) { return [Math.round(ba.cx - e.cx + e.x), Math.round(ba.chin - e.chin + e.y)]; };
+        var A = mk(), ax = A.getContext('2d');
+        if (got.body) ax.drawImage(got.body, 0, 0);
+        if (got.face) { var pf = pos(fa.face); ax.drawImage(got.face, pf[0], pf[1]); }
+        var cloth = colorOf(cid).t, skin = (SKIN_LIST.filter(function (x) { return x.id === L.s; })[0] || {}).t;
+        if (cloth || skin) { var dd = ax.getImageData(0, 0, W, H); recolorBody(dd, cloth, skin); ax.putImageData(dd, 0, 0); }
+        var hc = (HAIRC_LIST.filter(function (x) { return x.id === L.hc; })[0] || {}).c;
+        // 髪は 頭の てっぺんに あわせる（顔の 形が ちがっても 髪が うかない・しずまない）
+        var topY = fa.face ? ba.chin - (fa.face.chin - fa.face.top) : null;
+        var hpos = function (e) { return topY == null ? pos(e) : [Math.round(ba.cx - e.cx + e.x), Math.round(topY - e.top + e.y)]; };
+        var layer = function (im, e) { var c = mk(), p = hpos(e); c.getContext('2d').drawImage(im, p[0], p[1]); recolorHair(c, hc); return c; };
+        var F = mk(), fx = F.getContext('2d');
+        if (got.back) fx.drawImage(layer(got.back, ha.hairback), 0, 0);
+        fx.drawImage(A, 0, 0);
+        if (got.hair) fx.drawImage(layer(got.hair, ha.hair), 0, 0);
+        if (got.bar) fx.drawImage(got.bar, 0, 0);
+        out = F.toDataURL('image/png');
+      } catch (e) { out = partUrl('body/' + bset + '/' + frame + '.png'); }
+      compCache[key] = out; var w = compWait[key]; delete compWait[key]; w.forEach(function (f) { f(out); });
+    });
   }
-  // キャラの絵を ぜんぶ 先に ぬっておく（修行の絵が 1コマずつ 色が かわらないように）
-  function warmChar(id, cid, done) {
-    var list = [charRaw(id, 'stand')], left;
-    ['pullup', 'pushup', 'squat'].forEach(function (k) { for (var i = 0; i < 4; i++) list.push(charRaw(id, k, i)); });
-    left = list.length;
-    list.forEach(function (src) { tint(src, cid, function () { if (--left === 0 && done) done(); }); });
+  var ALL_FRAMES = ['stand'].concat(['pullup', 'pushup', 'squat'].reduce(function (a, k) { for (var i = 0; i < 4; i++) a.push(k + '-' + i); return a; }, []));
+  // 13コマ ぜんぶ 先に 組み立てる（修行の絵が 1コマずつ 出てこないように）
+  function warmLook(done) {
+    var left = ALL_FRAMES.length, L = JSON.parse(JSON.stringify(look)), c = colorId;
+    ALL_FRAMES.forEach(function (f) { compose(L, c, f, function () { if (--left === 0 && done) done(); }); });
   }
-  function charSprite(k, i) { var raw = charRaw(outfitId, k, i); return tintNow(raw, colorId) || raw; }
+  function charSprite(k, i) {
+    var f = k === 'stand' ? 'stand' : k + '-' + i;
+    return compCache[lookKey(look, colorId) + '|' + f] || partUrl('body/' + look.b + '-' + look.w + '/' + f + '.png');
+  }
   function outfitUrl(id) {
-    if (isChar(id)) { var raw = charRaw(id, 'stand'); return tintNow(raw, colorId) || raw; }
+    if (isParts(id)) return charSprite('stand');
     return OUTFITS ? OUTFITS[id] : OUTFIT_BASE + id + '.png';
   }
   function lookName(id) {
-    var c = CHAR_LIST.filter(function (x) { return x.id === id; })[0]; if (c) return c.name;
+    if (isParts(id)) return 'キャラづくり';
     var o = OUTFIT_LIST.filter(function (x) { return x.id === id; })[0]; return o ? o.name : '';
   }
   function playerName() { return (state && state.player) || 'ぼうけんしゃ'; }
@@ -2006,24 +2111,41 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
     av.hidden = on; im.hidden = !on;
     if (on) { im.src = outfitUrl(outfitId); im.alt = playerName() + '（' + lookName(outfitId) + '）の ドット絵'; }
   }
+  // キャラづくりの 画面：体・服・顔・髪型・色を えらぶ。えらぶたびに 立ち姿の 見本を 組み立てる
+  var designTab = 'face';
+  function thumb(L, cid, cls) {
+    var id = 'th' + Math.random().toString(36).slice(2, 8), done = compCache[lookKey(L, cid) + '|stand'];
+    if (!done) setTimeout(function () { compose(L, cid, 'stand', function (u) { var im = document.getElementById(id); if (im) im.src = u; }); }, 0);
+    return '<span class="pic"><img id="' + id + '"' + (cls ? ' class="' + cls + '"' : '') + ' src="' + (done || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=') + '" alt=""></span>';
+  }
   function renderOutfits() {
-    var chars = CHAR_LIST.map(function (c) {
-      var raw = charRaw(c.id, 'stand');
-      return '<button type="button" data-outfit="' + c.id + '" aria-pressed="' + (c.id === outfitId) + '"><span class="pic"><img data-raw="' + raw + '" src="' + (tintNow(raw, colorId) || raw) + '" alt=""></span><small>' + esc(c.name) + '<br><span class="muted">' + c.sex + '</span></small></button>';
-    }).join('');
-    var colors = COLOR_LIST.map(function (c) {
-      return '<button type="button" class="sw" data-color="' + c.id + '" aria-pressed="' + (c.id === colorId) + '" aria-label="ふくの いろ：' + c.name + '" title="' + c.name + '"><i style="background:' + c.sw + '"></i></button>';
-    }).join('');
+    var html = '';
+    if (PARTS) {
+      var on = isParts(outfitId);
+      var tabs = [['face', 'かお'], ['hair', 'かみがた'], ['wear', 'ふく'], ['body', 'からだ'], ['color', 'いろ']];
+      html += '<div class="dz-prev">' + thumb(look, colorId, 'big') + '</div>';
+      html += '<div class="dz-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-dtab="' + t[0] + '" aria-selected="' + (designTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      var opt = function (kind, id, name, L, cls) { return '<button type="button" data-part="' + kind + '" data-id="' + id + '" aria-pressed="' + (on && look[kind] === id) + '">' + thumb(L, colorId, cls) + '<small>' + esc(name) + '</small></button>'; };
+      var with_ = function (k, v) { var L = JSON.parse(JSON.stringify(look)); L[k] = v; return L; };
+      if (designTab === 'face') html += '<div class="outfit-grid">' + partIds('faces').map(function (id) { return opt('f', id, FACE_NAMES[id] || id, with_('f', id), 'head'); }).join('') + '</div>';
+      if (designTab === 'hair') html += '<div class="outfit-grid">' + partIds('hairs').map(function (id) { return opt('h', id, HAIR_NAMES[id] || id, with_('h', id), 'head'); }).join('') + '</div>';
+      if (designTab === 'wear') html += '<div class="outfit-grid">' + WEAR_LIST.filter(function (w) { return PARTS.bodies[look.b + '-' + w.id]; }).map(function (w) { return opt('w', w.id, w.name, with_('w', w.id)); }).join('') + '</div>';
+      if (designTab === 'body') html += '<div class="outfit-grid">' + BODY_LIST.map(function (b) { return opt('b', b.id, b.name, with_('b', b.id)); }).join('') + '</div>';
+      if (designTab === 'color') {
+        var sws = function (title, kind, list, cur) {
+          return '<h3 class="ofh">' + title + '</h3><div class="swatches">' + list.map(function (c) {
+            return '<button type="button" class="sw" data-' + kind + '="' + c.id + '" aria-pressed="' + (c.id === cur) + '" aria-label="' + title + '：' + c.name + '" title="' + c.name + '"><i style="background:' + c.sw + '"></i></button>';
+          }).join('') + '</div>';
+        };
+        html += sws('ふくの いろ', 'color', COLOR_LIST, colorId) + sws('かみの いろ', 'hc', HAIRC_LIST, look.hc) + sws('はだの いろ', 'skin', SKIN_LIST, look.s);
+      }
+    }
     var others = OUTFIT_LIST.map(function (o) {
       var src = o.id === 'armor' ? $('avatar').src : outfitUrl(o.id);
       return '<button type="button" data-outfit="' + o.id + '" aria-pressed="' + (o.id === outfitId) + '"><span class="pic"><img' + (o.id === 'armor' ? ' class="bust"' : '') + ' src="' + src + '" alt=""></span><small>' + esc(o.name) + '</small></button>';
     }).join('');
-    $('outfits').innerHTML = '<h3 class="ofh">かお・かみがた</h3><div class="outfit-grid">' + chars + '</div>' +
-      '<h3 class="ofh">ふくの いろ</h3><div class="swatches">' + colors + '</div>' +
-      (others ? '<h3 class="ofh">とくべつな ふく</h3><div class="outfit-grid">' + others + '</div>' : '');
-    // サムネイルも えらんだ色に ぬる
-    document.querySelectorAll('#outfits img[data-raw]').forEach(function (im) { tint(im.getAttribute('data-raw'), colorId, function (u) { im.src = u; }); });
-    document.querySelectorAll('#outfits .sw').forEach(function (b) { b.disabled = !isChar(outfitId); });
+    if (others) html += '<h3 class="ofh">とくべつな ふく</h3><div class="outfit-grid">' + (PARTS ? '<button type="button" data-outfit="parts" aria-pressed="' + isParts(outfitId) + '">' + thumb(look, colorId) + '<small>キャラづくり</small></button>' : '') + others + '</div>';
+    $('outfits').innerHTML = html;
   }
   function openOutfits() {
     renderOutfits();
@@ -2031,21 +2153,29 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   function lookChanged() {
-    try { localStorage.setItem(OUTFIT_KEY, outfitId); localStorage.setItem(COLOR_KEY, colorId); } catch (err) {}
+    fixLook();
+    try { localStorage.setItem(OUTFIT_KEY, outfitId); localStorage.setItem(COLOR_KEY, colorId); localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (err) {}
     var go = function () {
       applyOutfit();
       if (poseKey && $('lvup').hidden && $('tc').hidden) playPose(poseKey, null);   // 修行の絵も きがえる
     };
-    if (isChar(outfitId)) warmChar(outfitId, colorId, go); else go();
+    if (isParts(outfitId)) warmLook(go); else go();
     renderOutfits();
   }
   $('open-outfits').addEventListener('click', openOutfits);
   $('outfits').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-outfit], button[data-color]'); if (!b || b.disabled) return;
-    if (b.hasAttribute('data-color')) colorId = b.getAttribute('data-color'); else outfitId = b.getAttribute('data-outfit');
+    var t = e.target.closest('button[data-dtab]');
+    if (t) { designTab = t.getAttribute('data-dtab'); renderOutfits(); return; }
+    var b = e.target.closest('button[data-outfit], button[data-color], button[data-part], button[data-hc], button[data-skin]'); if (!b || b.disabled) return;
+    if (b.hasAttribute('data-color')) colorId = b.getAttribute('data-color');
+    else if (b.hasAttribute('data-hc')) look.hc = b.getAttribute('data-hc');
+    else if (b.hasAttribute('data-skin')) look.s = b.getAttribute('data-skin');
+    else if (b.hasAttribute('data-part')) look[b.getAttribute('data-part')] = b.getAttribute('data-id');
+    else { outfitId = b.getAttribute('data-outfit'); lookChanged(); return; }
+    if (PARTS) outfitId = 'parts';   // 体・顔・髪・色を さわったら キャラづくりの 見た目に する
     lookChanged();
   });
-  if (isChar(outfitId)) warmChar(outfitId, colorId, function () { applyOutfit(); if (poseKey) playPose(poseKey, null); });
+  if (isParts(outfitId)) warmLook(function () { applyOutfit(); if (poseKey) playPose(poseKey, null); });
   applyOutfit();
   // ---------- 修行の場面とレベルアップの演出 ----------
   // 背景：images/scenes/（Codex が作ったドット絵。公開ページでは data URI に置きかえる）。Lv ごとに場面が かわる

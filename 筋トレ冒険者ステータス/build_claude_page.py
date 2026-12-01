@@ -39,13 +39,12 @@ assert "/*@@EXDATA@@*/null" in s
 s = s.replace("/*@@EXDATA@@*/null", json.dumps(ex_data, ensure_ascii=False))
 outfits = {k: "data:image/png;base64," + base64.b64encode((here / "images" / "outfits" / f"{k}.png").read_bytes()).decode()
            for k in ("white_tank", "business_suit", "orange_gi", "hero_cape", "running")}
-chars = {}
-for n in range(1, 7):
-    d = here / "images" / "chars" / f"c{n}"
-    u = lambda p: "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode()
-    chars[f"c{n}"] = {"stand": u(d / "stand.png"), **{k: [u(d / f"{k}-{i}.png") for i in range(4)] for k in ("pullup", "pushup", "squat")}}
-assert "/*@@CHARS@@*/null" in s
-s = s.replace("/*@@CHARS@@*/null", json.dumps(chars))
+# キャラづくりの部品（images/parts/）。claude.ai のページは 外の絵を 読めないので data URI で うめこむ
+parts_json = (here / "images" / "parts" / "parts.json").read_text(encoding="utf-8")
+parts_img = {str(p.relative_to(here / "images" / "parts")): "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode()
+             for p in sorted((here / "images" / "parts").rglob("*.png"))}
+assert "/*@@PARTS@@*/null" in s and "/*@@PARTSIMG@@*/null" in s
+s = s.replace("/*@@PARTS@@*/null", parts_json).replace("/*@@PARTSIMG@@*/null", json.dumps(parts_img))
 assert "/*@@OUTFITS@@*/null" in s
 s = s.replace("/*@@OUTFITS@@*/null", json.dumps(outfits))
 osprites = {o: {k: ["data:image/png;base64," + base64.b64encode((here / "images" / "workout" / o / f"{k}-{i}.png").read_bytes()).decode() for i in range(4)]
@@ -59,7 +58,8 @@ print("claude-page.html", len(s.encode()), "bytes")
 
 # ---- 専用アプリ版（GitHub Pages の quest/ に置く。ホーム画面に置くと全画面で開く） ----
 q = (here / "index.html").read_text(encoding="utf-8")
-q = q.replace("<?!= boot ?>", "").replace("/*@@COMPUTE@@*/", (here / "web-compute.js").read_text(encoding="utf-8"))   # 計算もアプリ側で行う
+q = q.replace("<?!= boot ?>", "").replace("/*@@COMPUTE@@*/", (here / "web-compute.js").read_text(encoding="utf-8"))
+q = q.replace("/*@@PARTS@@*/null", (here / "images" / "parts" / "parts.json").read_text(encoding="utf-8"))   # 部品の位置（絵は parts/ に おく）   # 計算もアプリ側で行う
 head = """<title>筋トレクエスト</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -98,7 +98,9 @@ def write_app(q, folder):
     (out / "version.json").write_text(json.dumps({"v": build}), encoding="utf-8")
     # オリジナルキャラの絵は 同じ場所に おく（色を ぬりかえるため。別のサイトの絵は ぬりかえられない）
     if (out / "chars").exists(): shutil.rmtree(out / "chars")
-    shutil.copytree(here / "images" / "chars", out / "chars", ignore=shutil.ignore_patterns("original", "lineup.png"))
+    if (out / "parts").exists(): shutil.rmtree(out / "parts")
+    shutil.copytree(here / "images" / "parts", out / "parts", ignore=shutil.ignore_patterns("parts.json"))
+    shutil.copy(here / "images" / "chars" / "c1" / "stand.png", out / "avatar.png")   # 読みこみ中に 出す 見本
     print(folder + "/index.html", len(q.encode()), "bytes", "build", build)
 
 write_app(base_q.replace("<title>筋トレ冒険者ステータス</title>", head, 1), "quest")
@@ -106,7 +108,7 @@ write_app(base_q.replace("<title>筋トレ冒険者ステータス</title>", hea
 # ---- 配布版（GitHub Pages の play/）：だれでも つかえるように、個人の名前・似顔絵・似ている恐れのある ふくを はずす ----
 dist_head = head.replace("window.QS_STANDALONE = true;", "window.QS_STANDALONE = true; window.QS_DIST = true;")
 dq = base_q.replace("<title>筋トレ冒険者ステータス</title>", dist_head, 1)
-dq = dq.replace(AVATAR_URL, "chars/c1/stand.png")
+dq = dq.replace(AVATAR_URL, "avatar.png")
 dq = dq.replace("ちゃんズ", "ぼうけんしゃ")
 dq = re.sub(r"var SHEET_ID = '[^']*';", "var SHEET_ID = '';", dq)
 write_app(dq, "play")
@@ -128,7 +130,7 @@ def seed_js():
     return "var QS_SEED = " + json.dumps({"master": master, "coef": coef, "food": food}, ensure_ascii=False) + ";\n"
 local_head = dist_head.replace("window.QS_DIST = true;", "window.QS_DIST = true; window.QS_LOCAL = true;")
 lq = base_q.replace("<title>筋トレ冒険者ステータス</title>", local_head, 1)
-lq = lq.replace(AVATAR_URL, "chars/c1/stand.png").replace("ちゃんズ", "ぼうけんしゃ")
+lq = lq.replace(AVATAR_URL, "avatar.png").replace("ちゃんズ", "ぼうけんしゃ")
 lq = re.sub(r"var SHEET_ID = '[^']*';", "var SHEET_ID = '';", lq)
 assert '<script id="qs-compute">' in lq
 lq = lq.replace('<script id="qs-compute">', '<script id="qs-local">' + seed_js() + (here / "local" / "local-store.js").read_text(encoding="utf-8") + '</script>\n<script id="qs-compute">', 1)
