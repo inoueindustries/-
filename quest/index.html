@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_BUILD = "540be550d0";
+<script>window.QS_STANDALONE = true; window.QS_BUILD = "21e5a1d2fb";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -2110,7 +2110,17 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
         var F = mk(), fx = F.getContext('2d');
         if (got.back) fx.drawImage(layer(got.back, ha.hairback), 0, 0);
         fx.drawImage(A, 0, 0);
-        if (got.hair) fx.drawImage(layer(got.hair, ha.hair), 0, 0);
+        if (got.hair) {
+          var HL = layer(got.hair, ha.hair);
+          // 目より下の 顔の上には 髪を かかせない（顔の 形が ちがうと、頬に かかる 髪の束が 顔に のってしまうため）。顔の外に たれる 髪と 前髪は のこす
+          if (got.face && topY != null) {
+            var pf2 = pos(fa.face), fTop = topY + pad, fChin = ba.chin + pad, cut = Math.round(fTop + 0.5 * (fChin - fTop));
+            var M = mk(), mx = M.getContext('2d');
+            mx.drawImage(got.face, pf2[0], pf2[1]); mx.clearRect(0, 0, W, cut);
+            var hx = HL.getContext('2d'); hx.globalCompositeOperation = 'destination-out'; hx.drawImage(M, 0, 0); hx.globalCompositeOperation = 'source-over';
+          }
+          fx.drawImage(HL, 0, 0);
+        }
         if (got.bar) fx.drawImage(got.bar, 0, pad);
         if (pad) {   // 上に 余白を とった ぶん、210x230 に おさまるように ちいさく する
           var O = document.createElement('canvas'); O.width = 210; O.height = 230;
