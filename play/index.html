@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_BUILD = "1271984f0c";
+<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_BUILD = "72c7c80704";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -228,7 +228,10 @@
   .lvup.out { animation: fadeout .5s forwards; }
   @keyframes fadeout { to { opacity: 0; } }
 
-  .dlg { max-width: min(420px, calc(100vw - 32px)); width: 100%; color: var(--text); padding-top: 10px; max-height: calc(100dvh - 24px); overflow: auto; }
+  /* ダイアログは 時計・電池の 表示や 画面下の バーに かからないように、安全な 範囲の まん中に 出す */
+  .dlg { max-width: min(420px, calc(100vw - 32px)); width: 100%; color: var(--text); padding-top: 10px; overflow: auto;
+    position: fixed; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); margin: auto;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   .dlg .win-title { position: static; display: block; padding: 0; margin-bottom: 8px; }
   .rec-img { max-height: min(170px, 24dvh); }
   .dlg::backdrop { background: rgba(2,4,12,.7); }
