@@ -1,0 +1,14 @@
+name = "muscle-quest-meal"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# 精度テストの あとで きめる（claude-haiku-5-5 / claude-sonnet-5-5 / claude-opus-5-5）
+MODEL = "claude-haiku-5-5"
+DAILY_LIMIT = "20"
+
+# wrangler kv namespace create USAGE で できた id を ここに
+[[kv_namespaces]]
+binding = "USAGE"
+id = "REPLACE_WITH_KV_ID"
