@@ -100,7 +100,7 @@
     background: repeating-linear-gradient(115deg, transparent 0 16px, rgba(255,215,94,.16) 16px 19px, transparent 19px 34px),
       radial-gradient(120% 120% at 50% 40%, #1f2f73 0%, #0b1236 60%, #050914 100%); }
   .heroart .avatar { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 104px; height: 104px; margin: 0; filter: drop-shadow(0 0 10px rgba(111,214,255,.35)); }
-  .heroart .outfit { position: absolute; left: 50%; top: -18px; height: 124px; width: auto; margin-left: -57px; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(111,214,255,.3)); animation: bob 1.6s steps(2) infinite; }
+  .heroart .outfit { position: absolute; left: 50%; top: -6px; height: 124px; width: auto; margin-left: -57px; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(111,214,255,.3)); animation: bob 1.6s steps(2) infinite; }
   @keyframes bob { 50% { transform: translateY(2px); } }
   .heroart .dress { position: absolute; right: 3px; top: 3px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(4,5,12,.75); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
   .heroart .dress:focus-visible, .outfits button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -116,7 +116,7 @@
   .outfit-grid button { position: relative; font: inherit; color: var(--text); background: #0b1236; border: 2px solid #2a3366; border-radius: 8px; padding: 0 2px 4px; cursor: pointer; overflow: hidden; }
   .outfits button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .outfits .pic { display: block; height: 100px; overflow: hidden; position: relative; }
-  .outfits .pic img { position: absolute; left: 50%; top: -18px; height: 124px; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
+  .outfits .pic img { position: absolute; left: 50%; top: -6px; height: 124px; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
   .outfits .pic img.bust { top: 4px; height: 92px; }
   .outfits .pic img.head { top: -6px; height: 250px; }
   .dz-prev { display: grid; place-items: center; margin: 0 0 8px; }
@@ -203,7 +203,10 @@
   .lvup.out { animation: fadeout .5s forwards; }
   @keyframes fadeout { to { opacity: 0; } }
 
-  .dlg { max-width: min(420px, calc(100vw - 32px)); width: 100%; color: var(--text); padding-top: 10px; max-height: calc(100dvh - 24px); overflow: auto; }
+  /* ダイアログは 時計・電池の 表示や 画面下の バーに かからないように、安全な 範囲の まん中に 出す */
+  .dlg { width: min(420px, calc(100vw - 32px)); max-width: none; color: var(--text); padding-top: 10px; overflow-x: hidden; overflow-y: auto;
+    position: fixed; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); left: 0; right: 0; margin: auto;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   .dlg .win-title { position: static; display: block; padding: 0; margin-bottom: 8px; }
   .rec-img { max-height: min(170px, 24dvh); }
   .dlg::backdrop { background: rgba(2,4,12,.7); }
