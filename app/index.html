@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_LOCAL = true; window.QS_BUILD = "4d814ff227";
+<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_LOCAL = true; window.QS_BUILD = "f088148a21";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -2303,6 +2303,21 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
   }
   var SRC_OF = { 'f-n': 'squat-0', 'f-e': 'squat-2', 's-n': 'pushup-0', 's-e': 'pushup-2' };
   function lookKey(L, cid) { return [L.b, L.w, L.f, L.h, L.hc, L.s, cid].join('.'); }
+  // けんすい：頭が 絵の上の はしに 近いので、背の高い 髪型は 上が 切れる。4コマで いちばん はみ出す ぶんだけ 上に 余白を とって、全体を 少し ちいさく する（4コマ おなじ 大きさ。鉄棒が ずれない）
+  var padCache = {};
+  function pullPad(L) {
+    var k = [L.b, L.w, L.f, L.h].join('.'); if (k in padCache) return padCache[k];
+    var bset = L.b + '-' + L.w, minTop = 999;
+    for (var i = 0; i < 4; i++) {
+      var ba = PARTS.bodies[bset]['pullup-' + i], src = SRC_OF[ba.v + '-' + ba.e];
+      var fa = ((PARTS.faces[L.f] || {})[src] || {}).face, hh = (L.h !== 'none' && (PARTS.hairs[L.h] || {})[src]) || {};
+      if (!fa) continue;
+      var topY = ba.chin - (fa.chin - fa.top);
+      minTop = Math.min(minTop, ba.chin - fa.chin + fa.y);
+      ['hair', 'hairback'].forEach(function (kk) { var e = hh[kk]; if (e && e.y != null) minTop = Math.min(minTop, topY - e.top + e.y); });
+    }
+    return (padCache[k] = minTop < 3 ? Math.min(60, Math.ceil(3 - minTop)) : 0);
+  }
   var compCache = {}, compWait = {};
   // 1コマを 組み立てる：髪(うしろ) → 体＋顔（服・肌を ぬる） → 髪 → けんすいの横棒
   function compose(L, cid, frame, cb) {
@@ -2321,23 +2336,30 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
       var got = {}; want.forEach(function (w, i) { got[w[0]] = ims[i]; });
       var out = '';
       try {
-        var W = 210, H = 230, mk = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-        var pos = function (e) { return [Math.round(ba.cx - e.cx + e.x), Math.round(ba.chin - e.chin + e.y)]; };
+        var pad = frame.indexOf('pullup') === 0 ? pullPad(L) : 0;
+        var W = 210, H = 230 + pad, mk = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+        var pos = function (e) { return [Math.round(ba.cx - e.cx + e.x), Math.round(ba.chin - e.chin + e.y + pad)]; };
         var A = mk(), ax = A.getContext('2d');
-        if (got.body) ax.drawImage(got.body, 0, 0);
+        if (got.body) ax.drawImage(got.body, 0, pad);
         if (got.face) { var pf = pos(fa.face); ax.drawImage(got.face, pf[0], pf[1]); }
         var cloth = colorOf(cid).t, skin = (SKIN_LIST.filter(function (x) { return x.id === L.s; })[0] || {}).t;
         if (cloth || skin) { var dd = ax.getImageData(0, 0, W, H); recolorBody(dd, cloth, skin); ax.putImageData(dd, 0, 0); }
         var hc = (HAIRC_LIST.filter(function (x) { return x.id === L.hc; })[0] || {}).c;
         // 髪は 頭の てっぺんに あわせる（顔の 形が ちがっても 髪が うかない・しずまない）
         var topY = fa.face ? ba.chin - (fa.face.chin - fa.face.top) : null;
-        var hpos = function (e) { return topY == null ? pos(e) : [Math.round(ba.cx - e.cx + e.x), Math.round(topY - e.top + e.y)]; };
+        var hpos = function (e) { return topY == null ? pos(e) : [Math.round(ba.cx - e.cx + e.x), Math.round(topY - e.top + e.y + pad)]; };
         var layer = function (im, e) { var c = mk(), p = hpos(e); c.getContext('2d').drawImage(im, p[0], p[1]); recolorHair(c, hc); return c; };
         var F = mk(), fx = F.getContext('2d');
         if (got.back) fx.drawImage(layer(got.back, ha.hairback), 0, 0);
         fx.drawImage(A, 0, 0);
         if (got.hair) fx.drawImage(layer(got.hair, ha.hair), 0, 0);
-        if (got.bar) fx.drawImage(got.bar, 0, 0);
+        if (got.bar) fx.drawImage(got.bar, 0, pad);
+        if (pad) {   // 上に 余白を とった ぶん、210x230 に おさまるように ちいさく する
+          var O = document.createElement('canvas'); O.width = 210; O.height = 230;
+          var sw = Math.round(210 * 230 / H), ox = O.getContext('2d'); ox.imageSmoothingQuality = 'high';
+          ox.drawImage(F, Math.round((210 - sw) / 2), 0, sw, 230);
+          F = O;
+        }
         out = F.toDataURL('image/png');
       } catch (e) { out = partUrl('body/' + bset + '/' + frame + '.png'); }
       compCache[key] = out; var w = compWait[key]; delete compWait[key]; w.forEach(function (f) { f(out); });
