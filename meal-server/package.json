@@ -1,0 +1,23 @@
+{
+  "name": "muscle-quest-meal-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "筋トレクエスト：料理の写真から 栄養を 推定する 中継サーバー（Cloudflare Workers）と 精度テスト",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test:accuracy": "node --experimental-strip-types test/accuracy.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "prepare-photos": "node test/prepare.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.170.0"
+  }
+}
