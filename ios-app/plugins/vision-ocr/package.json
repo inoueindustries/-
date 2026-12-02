@@ -1,0 +1,10 @@
+{
+  "name": "vision-ocr",
+  "version": "1.0.0",
+  "description": "iPhone の中で 写真の 文字を 読む（Apple Vision）。体重計・体組成アプリの 画面から 数字を 拾うため",
+  "private": true,
+  "main": "index.js",
+  "capacitor": { "ios": { "src": "ios" } },
+  "files": ["ios/Sources", "Package.swift", "index.js"],
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

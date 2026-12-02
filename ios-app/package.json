@@ -6,7 +6,7 @@
   "scripts": {
     "copy": "node scripts/copy-web.mjs",
     "setup": "npm run copy && npx cap add ios && npx capacitor-assets generate --ios && node scripts/patch-ios.mjs && npx cap sync ios",
-    "sync": "npm run copy && npx cap sync ios",
+    "sync": "npm run copy && npx cap sync ios && node scripts/patch-ios.mjs",
     "open": "npx cap open ios"
   },
   "dependencies": {
@@ -16,7 +16,9 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/preferences": "^8.0.1",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "capacitor-health": "^8.4.0",
+    "vision-ocr": "file:plugins/vision-ocr"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

@@ -8,6 +8,7 @@
 - バックアップと CSV を「共有」シートで渡せる（ファイル・LINE・メール・AirDrop）
 - 毎日きまった時間に「きょうの しゅぎょう」の通知
 - レベルアップで ブルッと ふるえる
+- 体重の 自動きろく：ヘルスケアから とりこむ（体重計の アプリが ヘルスケアと つながっていれば、アプリを ひらくたびに 新しい 体重が 入る）、体重計の 画面や 体組成アプリの スクショから 数字を 読む（iPhone の中の 文字読みとり。写真は 外に 送らない。`plugins/vision-ocr/`）
 - ネットがなくても動く
 
 ## Mac でやること（はじめの1回）
@@ -48,6 +49,14 @@ npm run open
 4. Info.plist に「暗号化は使っていない」を書く
 
 `npm run open` で Xcode が開く。
+
+### 2.5 ヘルスケアを つかえるように する（はじめの1回）
+
+体重を ヘルスケアから とりこむために、Xcode で 1つだけ 設定する。
+
+1. 左の一覧で いちばん上の「App」→「Signing & Capabilities」タブ
+2. 左上の「＋ Capability」を おす →「HealthKit」を ダブルクリック
+3. 「HealthKit」の 欄が ふえれば OK（下の チェックは つけなくて よい）
 
 ### 3. 自分の iPhone で動かす
 
@@ -124,8 +133,11 @@ https://appstoreconnect.apple.com →「アプリ」→「＋」→「新規App�
 cd ~/muscle-quest
 git pull
 cd ios-app
+npm install
 npm run sync
 ```
+
+（`npm install` は 新しい部品が 足されたときに 必要。毎回 打っても 問題ない）
 
 そのあと：
 

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_BUILD = "9fb0789d60";
+<script>window.QS_STANDALONE = true; window.QS_BUILD = "c805233580";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -280,6 +280,8 @@
   .recbtn { font: inherit; font-size: 12px; color: #2a1600; background: var(--gold); border: 0; border-radius: 6px; padding: 4px 10px; margin-top: 4px; cursor: pointer; }
   .recbtn:focus-visible, .fld input:focus-visible, .fld select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .fine-hint { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+  .bodyauto { display: grid; gap: 6px; margin: 0 0 10px; }
+  .bodyauto .refresh { width: 100%; }
   .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
   .quick button { font: inherit; font-size: 13px; padding: 4px 2px; border-radius: 6px; border: 2px solid var(--gold); background: #0a1030; color: var(--gold); cursor: pointer; }
   .recopen { display: block; width: 100%; margin-top: 10px; color: var(--gold); border-color: var(--gold); }
@@ -562,6 +564,11 @@
       </dialog>
       <dialog class="win dlg" id="body-dlg">
         <div class="win-title">からだの きろく</div>
+        <div class="bodyauto" id="body-auto" hidden>
+          <button type="button" class="refresh" id="body-health">❤️ ヘルスケアから とりこむ</button>
+          <button type="button" class="refresh" id="body-photo">📷 写真から よみとる</button>
+          <p class="rule">体重計の 画面や、体組成アプリの スクショから 数字を 読みとります。写真は スマホの外に 送りません。</p>
+        </div>
         <form id="body-form" novalidate>
           <label class="fld">ひづけ<input type="date" id="body-date" required></label>
           <div class="fld4">
@@ -2695,7 +2702,7 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
   }
   function startLocal2() {
     var started = false; try { started = !!localStorage.getItem('qs.started'); } catch (e) {}
-    if (started || QSLocal.hasData()) { QSLocal.persist(); loadLocal(); scheduleRemind(); return; }
+    if (started || QSLocal.hasData()) { QSLocal.persist(); loadLocal(); scheduleRemind(); healthAuto(); return; }
     // はじめて ひらいたとき：なまえを きいてから はじめる
     $('loading').hidden = true; $('main').hidden = true; document.querySelector('.cmd').hidden = true;
     var box = $('notice'); box.innerHTML = '';
@@ -2766,6 +2773,95 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
         schedule: { on: { hour: +hm[0], minute: +hm[1] }, allowWhileIdle: true } }] });
     }).catch(function () {});
   }
+  // ---------- 体重の 自動きろく（iPhone アプリだけ）：ヘルスケアから とりこむ・写真の 数字を 読む ----------
+  function pad2(x) { return ('0' + x).slice(-2); }
+  function localYmd(d) { return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+  function healthImport(days, quiet) {
+    var H = QSLocal.native && QSLocal.native.Health; if (!H) return Promise.resolve(0);
+    var end = new Date(), start = new Date(end.getTime() - days * 86400000);
+    var q = function (t) { return H.queryRecords({ startDate: start.toISOString(), endDate: end.toISOString(), dataType: t }).then(function (r) { return (r && r.records) || []; }, function () { return []; }); };
+    return H.requestHealthPermissions({ permissions: ['READ_WEIGHT', 'READ_BODY_FAT'] }).then(function () {
+      return Promise.all([q('weight'), q('body-fat')]);
+    }).then(function (res) {
+      var byDay = {};
+      res[0].forEach(function (r) { var d = localYmd(new Date(r.startDate)); byDay[d] = byDay[d] || { date: d, src: 'health' }; byDay[d].w = r.value; });   // その日の さいごの 値
+      res[1].forEach(function (r) { var d = localYmd(new Date(r.startDate)); if (byDay[d]) byDay[d].f = r.value; });
+      var n = QSLocal.importBody(Object.keys(byDay).map(function (k) { return byDay[k]; }));
+      try { localStorage.setItem('qs.health', '1'); localStorage.setItem('qs.healthAt', String(Date.now())); } catch (e) {}
+      if (n > 0) { toast('ヘルスケアから 体重を ' + n + '日ぶん とりこみました'); loadLocal(); }
+      else if (!quiet) toast(res[0].length ? 'あたらしい 体重は ありませんでした（同じ日の きろくは そのままです）' : 'ヘルスケアに 体重が 見つかりませんでした。体重計の アプリが ヘルスケアと つながっているか、「設定 → ヘルスケア → データへのアクセスとデバイス」で たしかめてください。');
+      return n;
+    }, function (e) { if (!quiet) toast('ヘルスケアを 読めませんでした（' + ((e && e.message) || e) + '）'); return 0; });
+  }
+  // アプリを ひらいたとき：つないでいれば、さいごに とりこんだ 日から あとの 体重を 入れる
+  function healthAuto() {
+    var on = false, at = 0; try { on = localStorage.getItem('qs.health') === '1'; at = +localStorage.getItem('qs.healthAt') || 0; } catch (e) {}
+    if (!on) return;
+    var days = at ? Math.min(120, Math.ceil((Date.now() - at) / 86400000) + 2) : 120;
+    healthImport(days, true);
+  }
+  // 写真の 文字から 体重・体脂肪率・筋肉率を さがす
+  function pickNumbers(lines) {
+    var norm = function (t) { return String(t || '').replace(/[０-９．，％]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/,/g, '.'); };
+    var L = lines.map(function (l) { return { t: norm(l.text), h: l.h || 0, y: l.y || 0 }; });
+    var nums = function (t) { return (t.match(/\d{1,3}(?:\.\d{1,2})?/g) || []).map(Number); };
+    var near = function (re, lo, hi) {   // ことばの 行か、その すぐ下・右の 行の 数字
+      for (var i = 0; i < L.length; i++) {
+        if (!re.test(L[i].t)) continue;
+        var cands = nums(L[i].t.replace(re, ' '));
+        for (var j = 0; j < L.length && !cands.filter(function (v) { return v >= lo && v <= hi; }).length; j++) if (j !== i && Math.abs(L[j].y - L[i].y) < 0.12) cands = cands.concat(nums(L[j].t));
+        var ok = cands.filter(function (v) { return v >= lo && v <= hi; });
+        if (ok.length) return ok[0];
+      }
+      return null;
+    };
+    var w = near(/体重|weight/i, 20, 300);
+    if (w == null) { var kg = L.filter(function (l) { return /kg/i.test(l.t); }).map(function (l) { return nums(l.t).filter(function (v) { return v >= 20 && v <= 300; })[0]; }).filter(function (v) { return v != null; }); if (kg.length) w = kg[0]; }
+    if (w == null) {   // ことばが なければ、いちばん 大きな 字の 数字（体重計の 画面）
+      var big = L.slice().sort(function (a, b) { return b.h - a.h; });
+      for (var k = 0; k < big.length && w == null; k++) { var v = nums(big[k].t).filter(function (x) { return x >= 20 && x <= 300; })[0]; if (v != null) w = v; }
+    }
+    var f = near(/体脂肪|body\s*fat|fat/i, 2, 70);
+    var m = near(/筋肉率|muscle/i, 10, 90);
+    return { w: w, f: f, m: m };
+  }
+  function photoToBase64(file, cb) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.9));
+      };
+      img.onerror = function () { cb(null); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  $('body-health').addEventListener('click', function () {
+    var b = this; b.disabled = true; $('body-msg').textContent = 'ヘルスケアを 読んでいます……';
+    healthImport(120, false).then(function (n) { b.disabled = false; $('body-msg').textContent = ''; if (n > 0) $('body-dlg').close(); });
+  });
+  $('body-photo').addEventListener('click', function () {
+    var OCR = QSLocal.native && QSLocal.native.OCR; if (!OCR) return;
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      $('body-msg').textContent = '写真の 数字を 読んでいます……';
+      photoToBase64(f, function (b64) {
+        if (!b64) { $('body-msg').textContent = '写真を ひらけませんでした。'; return; }
+        OCR.recognize({ image: b64 }).then(function (r) {
+          var got = pickNumbers((r && r.lines) || []);
+          if (got.w == null) { $('body-msg').textContent = '体重の 数字が 見つかりませんでした。数字が 大きく うつった 写真で ためすか、手で いれてください。'; return; }
+          $('body-w').value = got.w; if (got.f != null) $('body-f').value = got.f; if (got.m != null) $('body-m').value = got.m;
+          $('body-msg').textContent = '写真から 読みとりました。数字を たしかめて「きろくする」を おしてください。';
+        }, function (e) { $('body-msg').textContent = '読みとれませんでした（' + ((e && e.message) || e) + '）'; });
+      });
+    });
+    inp.click();
+  });
   // からだの きろく
   function renderBodyList() {
     var list = LOCAL ? QSLocal.bodyRecent() : [];
@@ -2780,6 +2876,8 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
     $('body-w').value = ''; $('body-f').value = ''; $('body-m').value = '';
     $('body-w').placeholder = last && last.w ? String(last.w) : '';
     $('body-msg').textContent = ''; $('body-save').disabled = false;
+    var NV = QSLocal.native;
+    $('body-auto').hidden = !(NV && (NV.Health || NV.OCR)); $('body-health').hidden = !(NV && NV.Health); $('body-photo').hidden = !(NV && NV.OCR);
     renderBodyList();
     var dlg = $('body-dlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   });

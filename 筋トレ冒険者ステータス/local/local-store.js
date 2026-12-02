@@ -15,9 +15,9 @@ var QSLocal = (function () {
     var C = typeof window !== 'undefined' ? window.Capacitor : null;
     try { if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; } catch (e) { return null; }
     var p = function (n) { try { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? C.registerPlugin(n) : null); } catch (e) { return null; } };
-    return { Preferences: p('Preferences'), Share: p('Share'), Filesystem: p('Filesystem'), LocalNotifications: p('LocalNotifications'), Haptics: p('Haptics') };
+    return { Preferences: p('Preferences'), Share: p('Share'), Filesystem: p('Filesystem'), LocalNotifications: p('LocalNotifications'), Haptics: p('Haptics'), Health: p('HealthPlugin'), OCR: p('VisionOCR') };
   })();
-  var UI_KEYS = ['qs.name', 'qs.outfit', 'qs.color', 'qs.designed', 'qs.started', 'qs.lastBackup', 'qs.remind', 'qs.lastLv'];
+  var UI_KEYS = ['qs.name', 'qs.outfit', 'qs.color', 'qs.look', 'qs.designed', 'qs.started', 'qs.lastBackup', 'qs.remind', 'qs.lastLv', 'qs.health', 'qs.healthAt'];
   var data = null;
   function blank() { return { v: 1, log: [], body: [], meal: [], target: {}, foods: [], seq: 1, created: Date.now() }; }
   function load() {
@@ -199,6 +199,19 @@ var QSLocal = (function () {
     d.body.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     return save() ? null : 'ほぞんできませんでした。';
   }
+  // ヘルスケアなどから まとめて 入れる：その日の きろくが もう あれば 入れない（手で 入れた 数字を まもる）
+  function importBody(list) {
+    var d = load(), have = {}, n = 0;
+    d.body.forEach(function (b) { have[b.date] = true; });
+    list.forEach(function (r) {
+      var date = ymd(r.date), w = n0(r.w);
+      if (!date || have[date] || !(w >= 20 && w <= 300)) return;
+      d.body.push({ id: d.seq++, date: date, w: r1(w), f: r.f ? r1(n0(r.f)) : '', m: '', src: r.src || '' }); have[date] = true; n++;
+    });
+    if (!n) return 0;
+    d.body.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    return save() ? n : -1;
+  }
   function deleteBody(id) { var d = load(); d.body = d.body.filter(function (b) { return b.id !== id; }); return save() ? null : 'ほぞんできませんでした。'; }
   function bodyRecent() { return load().body.slice(-10).reverse(); }
 
@@ -222,7 +235,7 @@ var QSLocal = (function () {
   function wipe() { data = blank(); return save(); }
   function counts() { var d = load(); return { log: d.log.length, meal: d.meal.length, body: d.body.length }; }
 
-  return { ranges: ranges, addLog: addLog, changeLog: changeLog, changeMeal: changeMeal, addBody: addBody, deleteBody: deleteBody, bodyRecent: bodyRecent,
+  return { ranges: ranges, addLog: addLog, changeLog: changeLog, changeMeal: changeMeal, addBody: addBody, importBody: importBody, deleteBody: deleteBody, bodyRecent: bodyRecent,
     target: target, setTarget: setTarget, exportJson: exportJson, importJson: importJson, exportCsv: exportCsv, wipe: wipe, counts: counts,
     hasData: hasData, persist: persist, restoreNative: restoreNative, native: NATIVE, todayYmd: todayYmd, calcLog: calcLog, _reset: function () { data = null; } };
 })();
