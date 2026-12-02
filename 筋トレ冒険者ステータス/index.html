@@ -1465,8 +1465,10 @@
     { id: 'tshirt', name: 'Tシャツ' }, { id: 'tank', name: 'タンクトップ' }, { id: 'hoodie', name: 'パーカー' },
     { id: 'gi', name: 'どうぎ' }, { id: 'trunks', name: 'トランクス' }
   ];
-  var FACE_NAMES = { c1: 'キリッ', c2: 'ふとまゆ', c3: 'メガネ', c4: 'ぱっちり', c5: 'にこにこ', c6: 'すっきり', n1: 'するどい', n2: 'ねむそう', n3: 'キラキラ', n4: 'クール' };
-  var HAIR_NAMES = { c1: 'ツンツン', c2: 'ぼうず', c3: 'ウェーブ', c4: 'ポニーテール', c5: 'ボブ', c6: 'ロング＋バンド', n1: 'ツーブロック', n2: 'マッシュ', n3: 'おだんご', n4: 'ショート' };
+  var FACE_NAMES = { c1: 'キリッ', c2: 'ふとまゆ', c3: 'メガネ', c4: 'ぱっちり', c5: 'にこにこ', c6: 'すっきり', n1: 'するどい', n2: 'ねむそう', n3: 'キラキラ', n4: 'クール',
+    n5: 'ワイルド', n6: 'ほそめ', n7: 'たれめ', n8: 'すずしげ', n9: 'あごひげ', n10: 'つりめ', n11: 'そばかす', n12: 'おっとり', n13: 'ふとまゆ女子', n14: 'やえば' };
+  var HAIR_NAMES = { c1: 'ツンツン', c2: 'ぼうず', c3: 'ウェーブ', c4: 'ポニーテール', c5: 'ボブ', c6: 'ロング＋バンド', n1: 'ツーブロック', n2: 'マッシュ', n3: 'おだんご', n4: 'ショート',
+    n5: 'モヒカン', n6: 'オールバック', n7: 'アフロ', n8: 'センターわけ', n9: 'ちょんまげ', n10: 'ツインテール', n11: 'みつあみ', n12: 'ぱっつんボブ', n13: 'ロングウェーブ', n14: 'サイドポニー', none: 'スキンヘッド' };
   // 服の色：緑の部分の 色あい(h)・あざやかさ(s)・明るさ(v) を かえる。null は もとの緑
   var COLOR_LIST = [
     { id: 'green', name: 'みどり', sw: '#1faa59', t: null },
@@ -1512,7 +1514,7 @@
   function isChar(id) { return isParts(id); }
   function knownLook(id) { return id === 'parts' || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
   function inList(list, id) { return list.some(function (x) { return x.id === id; }); }
-  function partIds(kind) { return PARTS ? Object.keys(PARTS[kind]) : []; }
+  function partIds(kind) { var ids = PARTS ? Object.keys(PARTS[kind]) : []; return kind === 'hairs' && ids.length ? ids.concat(['none']) : ids; }   // 髪は「なし（スキンヘッド）」も えらべる
   function fixLook() {
     if (!inList(BODY_LIST, look.b)) look.b = 'm';
     if (!inList(WEAR_LIST, look.w) || !(PARTS && PARTS.bodies[look.b + '-' + look.w])) look.w = 'tshirt';
@@ -1591,7 +1593,7 @@
     if (compWait[key]) { if (cb) compWait[key].push(cb); return; }
     compWait[key] = cb ? [cb] : [];
     var bset = L.b + '-' + L.w, ba = PARTS.bodies[bset][frame], src = SRC_OF[ba.v + '-' + ba.e];
-    var fa = (PARTS.faces[L.f] || {})[src] || {}, ha = (PARTS.hairs[L.h] || {})[src] || {};
+    var fa = (PARTS.faces[L.f] || {})[src] || {}, ha = (L.h !== 'none' && (PARTS.hairs[L.h] || {})[src]) || {};
     var want = [['body', 'body/' + bset + '/' + frame + '.png']];
     if (fa.face && fa.face.x != null) want.push(['face', 'face/' + L.f + '/' + src + '.png']);
     if (ha.hair && ha.hair.x != null) want.push(['hair', 'hair/' + L.h + '/' + src + '.png']);
