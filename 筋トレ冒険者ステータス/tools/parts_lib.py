@@ -67,9 +67,14 @@ def anchor_of(mask):
     chin = top + len(widths) - 1
     for i in range(imax, len(widths)):
         if widths[i] < 0.62 * wmax: chin = top + i; break
-    rows = [top + i for i in range(len(widths)) if widths[i] >= 0.9 * wmax]
-    xs = np.concatenate([np.nonzero(mask[y])[0] for y in rows])
-    return {'cx': float((xs.min() + xs.max()) / 2), 'chin': int(chin), 'w': int(wmax), 'top': int(top)}
+    # 中心と はばは、耳より上（ひたいの 高さ）で はかる。耳が 片がわだけ 見えていても ずれない
+    ys2 = [int(top + f * (chin - top)) for f in (0.3, 0.35, 0.4)]
+    spans = []
+    for y in ys2:
+        xs = np.nonzero(mask[y])[0]
+        if len(xs): spans.append((xs.min(), xs.max()))
+    x0 = np.median([a for a, b in spans]); x1 = np.median([b for a, b in spans])
+    return {'cx': float((x0 + x1) / 2), 'chin': int(chin), 'w': int(x1 - x0 + 1), 'wmax': int(wmax), 'top': int(top)}
 
 def crossbar_rows(a):
     """けんすいの横棒の行（灰色が横に長く つづく行）"""
@@ -96,7 +101,7 @@ def body_anchors(frames_rgba):
         if f.startswith('pullup'):
             cb = crossbar_band(a)
             if cb and cb[0] - 4 <= an['chin'] <= cb[1] + 6:
-                an['chin'] = int(round(an['top'] + ratio_f * st['w'])); an['w'] = st['w']; an['cut'] = True
+                an['chin'] = int(round(an['top'] + ratio_f * st['w'])); an['w'] = st['w']; an['wmax'] = st['wmax']; an['cut'] = True
         an['view'] = view_of(f); an['expr'] = expr_of(f)
         out[f] = an
     return out
@@ -106,15 +111,21 @@ SRC_OF = {('f', 'n'): 'squat-0', ('f', 'e'): 'squat-2', ('s', 'n'): 'pushup-0', 
 def erase_head(a, an):
     """体のコマから はげ頭を けす（棒と手は のこす）"""
     out = a.copy(); H, W = a.shape[:2]
-    m = head_blob(a, an['w'])
+    m = head_blob(a, an.get('wmax', an['w']))
     m = dilate(m, 3) if m is not None else np.zeros((H, W), bool)
     yy, xx = np.mgrid[0:H, 0:W]
-    cy = (an['top'] + an['chin']) / 2; ry = (an['chin'] - an['top']) / 2 + 4; rx = an['w'] / 2 + 9
+    cy = (an['top'] + an['chin']) / 2; ry = (an['chin'] - an['top']) / 2 + 4; rx = an.get('wmax', an['w']) / 2 + 9
     ell = ((xx - an['cx']) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
     h, s, v = hsv(a)
     keep = (s < 0.15) & (v > 0.3)            # 棒（灰色）は のこす
     m = (m | ell) & ~keep & (yy <= an['chin'] + 3)
-    out[m] = 0
+    # あごの下に のこる はげ頭の ふちの線（こい色）も けす。首の 肌は のこす
+    side = an.get('view') == 's'
+    depth = 16 if side else 9
+    xr = (xx >= an['cx'] - an['w'] / 2) & (xx <= an['cx'] + an['w'] * (0.9 if side else 0.5))
+    green = (h >= 0.25) & (h <= 0.49) & (s > 0.2)
+    low = (yy > an['chin'] + 3) & (yy <= an['chin'] + depth) & xr & (v < 0.42) & ~keep & ~skin_mask(a) & ~green
+    out[m | low] = 0
     return out
 
 def bar_overlay(a):
@@ -145,3 +156,51 @@ def face_anchor(a):
     big = max(comps, key=len)
     mm = np.zeros_like(m); mm[big[:, 0], big[:, 1]] = True
     return anchor_of(mm)
+
+def fill_holes(m):
+    """外がわから つながっていない すきまを うめる（髪の 内がわ＝頭の上の 部分）"""
+    H, W = m.shape; out = np.zeros((H + 2, W + 2), bool); mm = np.zeros((H + 2, W + 2), bool); mm[1:-1, 1:-1] = m
+    q = deque([(0, 0)]); out[0, 0] = True
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = y + dy, x + dx
+            if 0 <= yy < H + 2 and 0 <= xx < W + 2 and not out[yy, xx] and not mm[yy, xx]:
+                out[yy, xx] = True; q.append((yy, xx))
+    return ~out[1:-1, 1:-1]
+
+def hair_hull(hair):
+    """髪で おおわれる 頭の上の 部分（髪＋その内がわ）と、そこより下は 切らない 線（髪の 横の いちばん下）"""
+    a = hair[..., 3] > 128
+    if a.sum() < 30: return None, None
+    # 髪の下の ふちを 左右で むすんで、内がわを うめる
+    ys, xs = np.nonzero(a); x0, x1 = xs.min(), xs.max()
+    m = dilate(a, 1).copy()
+    cols = [x for x in range(x0, x1 + 1) if a[:, x].any()]
+    # 左右の はしの 列の 下の ふちの 高さ
+    def low(x): return np.nonzero(a[:, x])[0].max()
+    k = max(3, (x1 - x0) // 8)
+    yl = min(low(x) for x in range(x0, x0 + k) if a[:, x].any())
+    yr = min(low(x) for x in range(x1 - k + 1, x1 + 1) if a[:, x].any())
+    yline = min(yl, yr)
+    m[yline, x0:x1 + 1] = True   # ふたを して 内がわを うめる
+    hull = fill_holes(m)
+    return hull, int(yline)
+
+def to_hsv_rgb(h, s, v):
+    i = np.floor(h * 6).astype(int) % 6; f = h * 6 - np.floor(h * 6)
+    p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
+    return np.select([i[..., None] == k for k in range(6)],
+                     [np.stack(x, -1) for x in ((v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q))])
+
+def gi_to_green(a, bar):
+    """道着：白い布を 緑に（アプリの 色えらびで ぬりかえられるように）、緑の帯は 黒帯に"""
+    out = a.copy(); h, s, v = hsv(a); al = a[..., 3] > 128
+    belt = al & (h >= 0.25) & (h <= 0.49) & (s >= 0.28)
+    g = np.clip(v * 0.32, 0, 1)
+    out[belt, :3] = (np.stack([g, g, g * 1.05], -1)[belt] * 255).clip(0, 255).astype(np.uint8)
+    white = al & (s < 0.18) & (v > 0.52) & ~bar & ~skin_mask(a) & ~belt
+    nh = np.full(h.shape, 0.405); ns = np.full(h.shape, 0.72); nv = np.clip(v * 0.78, 0, 1)
+    rgb = to_hsv_rgb(nh, ns, nv)
+    out[white, :3] = (rgb[white] * 255).round().astype(np.uint8)
+    return out

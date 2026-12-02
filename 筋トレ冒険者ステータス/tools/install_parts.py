@@ -49,9 +49,14 @@ for d in sorted(src.glob("body-*-*")):
     A = L.body_anchors(fr)
     o = root / "body" / key; o.mkdir()
     info = {}
+    # けんすいの 鉄棒＝4コマで おなじ 画素（道着の 白と まちがえないように）
+    pu = [fr[f"pullup-{i}"] for i in range(4)]
+    bar = np.all([(x == pu[0]).all(-1) for x in pu[1:]], axis=0) & (pu[0][..., 3] > 128)
     for f in L.FRAMES:
         an = A[f]
-        half(L.erase_head(fr[f], an)).save(o / f"{f}.png", optimize=True)
+        body = L.erase_head(fr[f], an)
+        if key.endswith("-gi"): body = L.gi_to_green(body, bar if f.startswith("pullup") else np.zeros(bar.shape, bool))
+        half(body).save(o / f"{f}.png", optimize=True)
         if f.startswith("pullup"): half(L.bar_overlay(fr[f])).save(o / f"bar-{f[-1]}.png", optimize=True)
         info[f] = {"cx": round(an["cx"] / 2, 1), "chin": round(an["chin"] / 2, 1), "v": an["view"], "e": an["expr"]}
         if not an.get("cut"): widths[an["view"]].append(an["w"])
