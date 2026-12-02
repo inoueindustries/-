@@ -100,7 +100,7 @@
     background: repeating-linear-gradient(115deg, transparent 0 16px, rgba(255,215,94,.16) 16px 19px, transparent 19px 34px),
       radial-gradient(120% 120% at 50% 40%, #1f2f73 0%, #0b1236 60%, #050914 100%); }
   .heroart .avatar { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 104px; height: 104px; margin: 0; filter: drop-shadow(0 0 10px rgba(111,214,255,.35)); }
-  .heroart .outfit { position: absolute; left: 50%; top: -6px; height: 124px; width: auto; margin-left: -57px; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(111,214,255,.3)); animation: bob 1.6s steps(2) infinite; }
+  .heroart .outfit { position: absolute; left: 50%; top: -3px; height: 124px; width: auto; margin-left: -57px; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(111,214,255,.3)); animation: bob 1.6s steps(2) infinite; }
   @keyframes bob { 50% { transform: translateY(2px); } }
   .heroart .dress { position: absolute; right: 3px; top: 3px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(4,5,12,.75); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
   .heroart .dress:focus-visible, .outfits button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -116,7 +116,7 @@
   .outfit-grid button { position: relative; font: inherit; color: var(--text); background: #0b1236; border: 2px solid #2a3366; border-radius: 8px; padding: 0 2px 4px; cursor: pointer; overflow: hidden; }
   .outfits button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .outfits .pic { display: block; height: 100px; overflow: hidden; position: relative; }
-  .outfits .pic img { position: absolute; left: 50%; top: -6px; height: 124px; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
+  .outfits .pic img { position: absolute; left: 50%; top: -3px; height: 124px; width: auto; transform: translateX(-50%); image-rendering: pixelated; }
   .outfits .pic img.bust { top: 4px; height: 92px; }
   .outfits .pic img.head { top: -6px; height: 250px; }
   .dz-prev { display: grid; place-items: center; margin: 0 0 8px; }
@@ -1514,7 +1514,9 @@
   function isChar(id) { return isParts(id); }
   function knownLook(id) { return id === 'parts' || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
   function inList(list, id) { return list.some(function (x) { return x.id === id; }); }
-  function partIds(kind) { var ids = PARTS ? Object.keys(PARTS[kind]) : []; return kind === 'hairs' && ids.length ? ids.concat(['none']) : ids; }   // 髪は「なし（スキンヘッド）」も えらべる
+  function partIds(kind) {
+    var key = function (id) { var m = String(id).match(/^([a-z]+)(\d+)$/); return m ? (m[1] === 'c' ? 0 : 1000) + Number(m[2]) : 9999; };
+    var ids = PARTS ? Object.keys(PARTS[kind]).sort(function (a, b) { return key(a) - key(b); }) : []; return kind === 'hairs' && ids.length ? ids.concat(['none']) : ids; }   // 髪は「なし（スキンヘッド）」も えらべる
   function fixLook() {
     if (!inList(BODY_LIST, look.b)) look.b = 'm';
     if (!inList(WEAR_LIST, look.w) || !(PARTS && PARTS.bodies[look.b + '-' + look.w])) look.w = 'tshirt';
