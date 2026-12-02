@@ -8,7 +8,8 @@
     "check": "tsc --noEmit",
     "test:accuracy": "node --experimental-strip-types test/accuracy.ts",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "prepare-photos": "node test/prepare.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0"

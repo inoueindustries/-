@@ -9,7 +9,7 @@
 ## 精度テスト
 
 1. 写真を `test/photos/` に 入れる（jpg・png・heic）。正解が わかる写真は `test/truth.csv` に 書く（`file,kcal,p,f,c,memo`。file は 拡張子なしの ファイル名）
-2. `python3 test/prepare.py`（アプリと 同じ 大きさに そろえる）
+2. `npm run prepare-photos`（アプリと 同じ 大きさに そろえる。Mac は 何も 入れなくて よい）
 3. `ANTHROPIC_API_KEY` を 用意して `npm run test:accuracy`（`-- haiku,sonnet` のように モデルを えらべる）
 4. `test/results.html` に 写真と 各モデルの 推定が ならぶ。ターミナルに 誤差・1枚の 料金・時間の まとめ
 
