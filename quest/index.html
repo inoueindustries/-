@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_BUILD = "21e5a1d2fb";
+<script>window.QS_STANDALONE = true; window.QS_BUILD = "6871062a90";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -2112,12 +2112,26 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
         fx.drawImage(A, 0, 0);
         if (got.hair) {
           var HL = layer(got.hair, ha.hair);
-          // 目より下の 顔の上には 髪を かかせない（顔の 形が ちがうと、頬に かかる 髪の束が 顔に のってしまうため）。顔の外に たれる 髪と 前髪は のこす
+          // 顔の 下半分（目・ほお・口の あたりの だ円）に かかる 髪は けす（顔の 形が ちがうと、ほおに かかる 髪の束が 顔に のってしまうため）。
+          // 切った ところには こい色の ふちを つけて、えがいた 髪の はしに 見せる。顔の外に たれる 髪と 前髪は のこす
           if (got.face && topY != null) {
-            var pf2 = pos(fa.face), fTop = topY + pad, fChin = ba.chin + pad, cut = Math.round(fTop + 0.5 * (fChin - fTop));
-            var M = mk(), mx = M.getContext('2d');
-            mx.drawImage(got.face, pf2[0], pf2[1]); mx.clearRect(0, 0, W, cut);
-            var hx = HL.getContext('2d'); hx.globalCompositeOperation = 'destination-out'; hx.drawImage(M, 0, 0); hx.globalCompositeOperation = 'source-over';
+            var pf2 = pos(fa.face), fTop = topY + pad, hh2 = ba.chin + pad - fTop;
+            var ecx = ba.cx, ecy = fTop + 0.80 * hh2, ery = 0.34 * hh2, erx = got.face.width * 0.36;
+            var M = mk(), mx = M.getContext('2d'); mx.drawImage(got.face, pf2[0], pf2[1]);
+            var md = mx.getImageData(0, 0, W, H).data, hx = HL.getContext('2d'), hd = hx.getImageData(0, 0, W, H), hp = hd.data;
+            var rm = new Uint8Array(W * H);
+            for (var yy = Math.max(0, Math.floor(ecy - ery)); yy < Math.min(H, Math.ceil(ecy + ery) + 1); yy++) for (var xx = 0; xx < W; xx++) {
+              var q = yy * W + xx, ex = (xx - ecx) / erx, ey = (yy - ecy) / ery;
+              if (ex * ex + ey * ey <= 1 && md[q * 4 + 3] > 0 && hp[q * 4 + 3] > 0) { rm[q] = 1; hp[q * 4 + 3] = 0; }
+            }
+            for (var q2 = 0; q2 < W * H; q2++) {
+              if (!hp[q2 * 4 + 3]) continue;
+              var x2 = q2 % W;
+              if ((x2 > 0 && rm[q2 - 1]) || (x2 < W - 1 && rm[q2 + 1]) || (q2 >= W && rm[q2 - W]) || (q2 < W * (H - 1) && rm[q2 + W])) {
+                hp[q2 * 4] = Math.round(hp[q2 * 4] * 0.35); hp[q2 * 4 + 1] = Math.round(hp[q2 * 4 + 1] * 0.35); hp[q2 * 4 + 2] = Math.round(hp[q2 * 4 + 2] * 0.35);
+              }
+            }
+            hx.putImageData(hd, 0, 0);
           }
           fx.drawImage(HL, 0, 0);
         }
