@@ -1516,7 +1516,7 @@
   function knownLook(id) { return id === 'parts' || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
   function inList(list, id) { return list.some(function (x) { return x.id === id; }); }
   function partIds(kind) {
-    var key = function (id) { var m = String(id).match(/^([a-z]+)(\d+)$/); return m ? ({ c: 0, n: 1000, u: 2000 }[m[1]] || 3000) + Number(m[2]) : 9999; };
+    var key = function (id) { var m = String(id).match(/^([a-z]+)(\d+)$/); var base = { c: 0, n: 1000, u: 2000 }; return m ? (m[1] in base ? base[m[1]] : 3000) + Number(m[2]) : 9999; };
     var ids = PARTS ? Object.keys(PARTS[kind]).sort(function (a, b) { return key(a) - key(b); }) : []; return kind === 'hairs' && ids.length ? ids.concat(['none']) : ids; }   // 髪は「なし（スキンヘッド）」も えらべる
   function fixLook() {
     if (!inList(BODY_LIST, look.b)) look.b = 'm';
