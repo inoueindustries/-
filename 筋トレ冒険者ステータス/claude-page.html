@@ -2077,7 +2077,31 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
         var F = mk(), fx = F.getContext('2d');
         if (got.back) fx.drawImage(layer(got.back, ha.hairback), 0, 0);
         fx.drawImage(A, 0, 0);
-        if (got.hair) fx.drawImage(layer(got.hair, ha.hair), 0, 0);
+        if (got.hair) {
+          var HL = layer(got.hair, ha.hair);
+          // 顔の 下半分（目・ほお・口の あたりの だ円）に かかる 髪は けす（顔の 形が ちがうと、ほおに かかる 髪の束が 顔に のってしまうため）。
+          // 切った ところには こい色の ふちを つけて、えがいた 髪の はしに 見せる。顔の外に たれる 髪と 前髪は のこす
+          if (got.face && topY != null) {
+            var pf2 = pos(fa.face), fTop = topY + pad, hh2 = ba.chin + pad - fTop;
+            var ecx = ba.cx, ecy = fTop + 0.80 * hh2, ery = 0.34 * hh2, erx = got.face.width * 0.36;
+            var M = mk(), mx = M.getContext('2d'); mx.drawImage(got.face, pf2[0], pf2[1]);
+            var md = mx.getImageData(0, 0, W, H).data, hx = HL.getContext('2d'), hd = hx.getImageData(0, 0, W, H), hp = hd.data;
+            var rm = new Uint8Array(W * H);
+            for (var yy = Math.max(0, Math.floor(ecy - ery)); yy < Math.min(H, Math.ceil(ecy + ery) + 1); yy++) for (var xx = 0; xx < W; xx++) {
+              var q = yy * W + xx, ex = (xx - ecx) / erx, ey = (yy - ecy) / ery;
+              if (ex * ex + ey * ey <= 1 && md[q * 4 + 3] > 0 && hp[q * 4 + 3] > 0) { rm[q] = 1; hp[q * 4 + 3] = 0; }
+            }
+            for (var q2 = 0; q2 < W * H; q2++) {
+              if (!hp[q2 * 4 + 3]) continue;
+              var x2 = q2 % W;
+              if ((x2 > 0 && rm[q2 - 1]) || (x2 < W - 1 && rm[q2 + 1]) || (q2 >= W && rm[q2 - W]) || (q2 < W * (H - 1) && rm[q2 + W])) {
+                hp[q2 * 4] = Math.round(hp[q2 * 4] * 0.35); hp[q2 * 4 + 1] = Math.round(hp[q2 * 4 + 1] * 0.35); hp[q2 * 4 + 2] = Math.round(hp[q2 * 4 + 2] * 0.35);
+              }
+            }
+            hx.putImageData(hd, 0, 0);
+          }
+          fx.drawImage(HL, 0, 0);
+        }
         if (got.bar) fx.drawImage(got.bar, 0, pad);
         if (pad) {   // 上に 余白を とった ぶん、210x230 に おさまるように ちいさく する
           var O = document.createElement('canvas'); O.width = 210; O.height = 230;
