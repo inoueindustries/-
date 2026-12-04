@@ -81,7 +81,7 @@ App Store Connect に入れる文（名前・説明・キーワード・審査�
 ### 1. 先に すませること（あなた）
 
 - [ ] Apple Developer Program に登録（https://developer.apple.com/programs/ 。年会費。個人で登録すると 販売元に本名が出る）
-- [ ] お問い合わせフォームを作って URL を決める → その URL を `筋トレ冒険者ステータス/local/contact.txt` に1行で書く（Claude に頼めば 入れてくれる）。サポートページ・プライバシーポリシーに 出る
+- [x] お問い合わせフォーム（Google フォーム「筋トレクエスト お問い合わせ」）を作った。URL は `筋トレ冒険者ステータス/local/contact.txt`。回答は スプシ「筋トレクエスト お問い合わせ（回答）」にたまる
 - [ ] 公開ページが開くか確かめる：サポート https://inoueindustries.github.io/-/app/support.html 、プライバシー https://inoueindustries.github.io/-/app/privacy.html
 
 ### 2. Xcode でアプリを登録する
