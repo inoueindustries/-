@@ -1463,12 +1463,13 @@
   var BODY_LIST = [{ id: 'm', name: 'だんせい' }, { id: 'f', name: 'じょせい' }];
   var WEAR_LIST = [
     { id: 'tshirt', name: 'Tシャツ' }, { id: 'tank', name: 'タンクトップ' }, { id: 'hoodie', name: 'パーカー' },
-    { id: 'gi', name: 'どうぎ' }, { id: 'trunks', name: 'トランクス' }
+    { id: 'gi', name: 'どうぎ' }, { id: 'trunks', name: 'トランクス' },
+    { id: 'suit', name: 'スーツ' }, { id: 'cape', name: 'ヒーローマント' }, { id: 'run', name: 'ランニング' }
   ];
   var FACE_NAMES = { c1: 'キリッ', c2: 'ふとまゆ', c3: 'メガネ', c4: 'ぱっちり', c5: 'にこにこ', c6: 'すっきり', n1: 'するどい', n2: 'ねむそう', n3: 'キラキラ', n4: 'クール',
-    n5: 'ワイルド', n6: 'ほそめ', n7: 'たれめ', n8: 'すずしげ', n9: 'あごひげ', n10: 'つりめ', n11: 'そばかす', n12: 'おっとり', n13: 'ふとまゆ女子', n14: 'やえば' };
+    n5: 'ワイルド', n6: 'ほそめ', n7: 'たれめ', n8: 'すずしげ', n9: 'あごひげ', n10: 'つりめ', n11: 'そばかす', n12: 'おっとり', n13: 'ふとまゆ女子', n14: 'やえば', u1: 'さくしゃ' };
   var HAIR_NAMES = { c1: 'ツンツン', c2: 'ぼうず', c3: 'ウェーブ', c4: 'ポニーテール', c5: 'ボブ', c6: 'ロング＋バンド', n1: 'ツーブロック', n2: 'マッシュ', n3: 'おだんご', n4: 'ショート',
-    n5: 'モヒカン', n6: 'オールバック', n7: 'アフロ', n8: 'センターわけ', n9: 'ちょんまげ', n10: 'ツインテール', n11: 'みつあみ', n12: 'ぱっつんボブ', n13: 'ロングウェーブ', n14: 'サイドポニー', none: 'スキンヘッド' };
+    n5: 'モヒカン', n6: 'オールバック', n7: 'アフロ', n8: 'センターわけ', n9: 'ちょんまげ', n10: 'ツインテール', n11: 'みつあみ', n12: 'ぱっつんボブ', n13: 'ロングウェーブ', n14: 'サイドポニー', u1: 'くせっけ', none: 'スキンヘッド' };
   // 服の色：緑の部分の 色あい(h)・あざやかさ(s)・明るさ(v) を かえる。null は もとの緑
   var COLOR_LIST = [
     { id: 'green', name: 'みどり', sw: '#1faa59', t: null },
@@ -1515,7 +1516,7 @@
   function knownLook(id) { return id === 'parts' || OUTFIT_LIST.some(function (o) { return o.id === id; }); }
   function inList(list, id) { return list.some(function (x) { return x.id === id; }); }
   function partIds(kind) {
-    var key = function (id) { var m = String(id).match(/^([a-z]+)(\d+)$/); return m ? (m[1] === 'c' ? 0 : 1000) + Number(m[2]) : 9999; };
+    var key = function (id) { var m = String(id).match(/^([a-z]+)(\d+)$/); var base = { c: 0, n: 1000, u: 2000 }; return m ? (m[1] in base ? base[m[1]] : 3000) + Number(m[2]) : 9999; };
     var ids = PARTS ? Object.keys(PARTS[kind]).sort(function (a, b) { return key(a) - key(b); }) : []; return kind === 'hairs' && ids.length ? ids.concat(['none']) : ids; }   // 髪は「なし（スキンヘッド）」も えらべる
   function fixLook() {
     if (!inList(BODY_LIST, look.b)) look.b = 'm';
