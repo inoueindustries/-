@@ -76,54 +76,47 @@ npm run open
 
 ## App Store に出す
 
-### 1. Apple Developer Program に登録する
+App Store Connect に入れる文（名前・説明・キーワード・審査メモ など）は `store/metadata.md`、スクリーンショットは `store/screenshots/`（6.9インチ・6枚）にある。
 
-- https://developer.apple.com/programs/ （年会費がかかる）
-- 個人で登録すると、ストアの「販売元」に本名が出る。屋号を出したいときは法人登録（D-U-N-S 番号が要る）
+### 1. 先に すませること（あなた）
 
-### 2. App Store Connect でアプリを作る
+- [ ] Apple Developer Program に登録（https://developer.apple.com/programs/ 。年会費。個人で登録すると 販売元に本名が出る）
+- [ ] お問い合わせフォームを作って URL を決める → その URL を `筋トレ冒険者ステータス/local/contact.txt` に1行で書く（Claude に頼めば 入れてくれる）。サポートページ・プライバシーポリシーに 出る
+- [ ] 公開ページが開くか確かめる：サポート https://inoueindustries.github.io/-/app/support.html 、プライバシー https://inoueindustries.github.io/-/app/privacy.html
+
+### 2. Xcode でアプリを登録する
+
+1. 登録が終わったら、Xcode の「App」→「Signing & Capabilities」→「Team」を、Personal Team から **有料登録した チーム** に切りかえる
+2. 「Bundle Identifier」は `com.inoueindustries.musclequest` のまま（使えないと出たら 末尾を変える）
+3. 「General」タブの「Version」が 1.0、「Build」が 1 になっているのを確かめる
+
+### 3. App Store Connect でアプリを作る
 
 https://appstoreconnect.apple.com →「アプリ」→「＋」→「新規App」
 
 | 項目 | 入れるもの |
 |---|---|
 | プラットフォーム | iOS |
-| 名前 | 筋トレクエスト（使われていたら少し変える） |
+| 名前 | 筋トレクエスト |
 | 主言語 | 日本語 |
-| バンドルID | Xcode と同じもの（先に developer.apple.com の Identifiers で登録が要るときは登録する） |
-| SKU | 自由（例：musclequest001） |
+| バンドルID | Xcode と同じもの（一覧に出ないときは developer.apple.com の「Identifiers」で先に登録する） |
+| SKU | musclequest001 など自由 |
+| ユーザアクセス | アクセス制限なし |
 
-### 3. Xcode からアップロードする
+### 4. アップロードする
 
-1. Xcode の上のまん中で「Any iOS Device (arm64)」を選ぶ
+1. Xcode の上のまん中で「Any iOS Device (arm64)」をえらぶ
 2. メニュー「Product → Archive」
 3. 終わると Organizer が開く →「Distribute App」→「App Store Connect」→ 案内どおり進める
-4. 数十分すると App Store Connect の「TestFlight」に出る。自分や知り合いに配って試せる（審査前のテスト配布）
+4. 30分〜1時間ほどで App Store Connect の「TestFlight」タブにビルドが出る。自分の iPhone の「TestFlight」アプリで試せる
 
-### 4. 審査に出す（App Store Connect の画面で入れるもの）
+### 5. 審査に出す
 
-| 項目 | 入れるもの |
-|---|---|
-| スクリーンショット | iPhone 6.9インチ（1320×2868 など）を3枚以上。シミュレーターの「iPhone 16 Pro Max」で ⌘S で撮れる |
-| 説明 | 下のたたき台を使う |
-| キーワード | 筋トレ,ドット絵,RPG,レベル,記録,食事,体重,PFC,ダンベル,自重 |
-| サポートURL | https://inoueindustries.github.io/-/app/privacy.html （専用ページを作ったら差しかえ） |
-| プライバシーポリシーURL | https://inoueindustries.github.io/-/app/privacy.html |
-| Appのプライバシー | 「データを収集しない」 |
-| 年齢制限 | すべて「なし」→ 4+ |
-| 価格 | 無料、または有料（「価格および配信状況」で選ぶ） |
-| 審査メモ | 「ログイン不要。記録は端末内のみに保存。最初に名前を入れて『ぼうけんを はじめる』を押すと使えます」 |
+`store/metadata.md` の内容を App Store Connect の各画面に入れて、スクリーンショットをドラッグする。ビルドを選んで「審査へ提出」。審査は ふつう 1〜3日。
 
-説明文のたたき台：
-
-> 筋トレ・ごはん・体重を記録すると、きたえた部位に経験値がたまってレベルが上がる、ドット絵RPG風の記録アプリです。
-> ・17の部位ごとに経験値。7日やすむと経験値が減りはじめるので、続ける理由ができます
-> ・ダンベル・自重など43種目。重量×回数×セットから経験値を計算
-> ・ごはんは食材を選ぶだけでカロリー・たんぱく質を記録。きょう足りない栄養とアドバイスを表示
-> ・体重・体脂肪率のグラフ
-> ・キャラクターは6人から選べて、服の色も変えられます
-> ・登録・ログイン不要。記録はこの端末の中だけに保存します
-> ※経験値やアドバイスは記録を楽しく続けるための目安で、医療上の助言ではありません。
+- 「Appのプライバシー」は「データを収集しない」
+- 「審査に関する情報」のメモは `store/metadata.md` の英文をそのまま
+- 落ちたときは、Apple からの メッセージを そのまま Claude に見せれば 直し方を 考える
 
 ## アプリを新しくするとき
 

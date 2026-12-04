@@ -2938,7 +2938,7 @@ if (typeof module !== 'undefined') module.exports = QSWeb;
         '<p><input type="time" id="rm-time" value="' + (remindTime() || '20:00') + '" style="' + st + ';width:auto"> <button type="button" class="refresh" id="rm-on">' + (remindTime() ? 'じかんを かえる' : 'おしらせを うける') + '</button>' + (remindTime() ? ' <button type="button" class="refresh" id="rm-off">やめる</button>' : '') + '</p>' : '') +
       '<h3>表計算ソフトに 書き出す（CSV）</h3><p>Excel・Googleスプレッドシート・Numbers で ひらけます。</p>' +
       '<p><button type="button" class="refresh" data-csv="log">筋トレ</button> <button type="button" class="refresh" data-csv="meal">ごはん</button> <button type="button" class="refresh" data-csv="body">体重</button></p>' +
-      '<h3>プライバシー</h3><p>きろくは この スマホの外には おくりません。<a href="https://inoueindustries.github.io/-/app/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>' +
+      '<h3>プライバシー</h3><p>きろくは この スマホの外には おくりません。<a href="https://inoueindustries.github.io/-/app/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>　<a href="https://inoueindustries.github.io/-/app/support.html" target="_blank" rel="noopener">サポート・お問い合わせ</a></p>' +
       '<h3>ぜんぶ けす</h3><p>この スマホの きろくを すべて けします。もとに もどせません。</p><p><button type="button" class="refresh" id="wipe">きろくを ぜんぶ けす</button></p>';
     $('bk-save').addEventListener('click', function () {
       saveFile('muscle-quest-backup-' + stamp() + '.json', QSLocal.exportJson(), 'application/json').then(function (okd) {
