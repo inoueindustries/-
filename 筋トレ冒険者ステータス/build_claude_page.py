@@ -155,7 +155,9 @@ contact_f = here / "local" / "contact.txt"   # お問い合わせ先（メール
 contact = contact_f.read_text(encoding="utf-8").strip() if contact_f.exists() else ""
 if contact.startswith("http"): contact = '<a href="' + contact + '">' + contact + '</a>'
 elif "@" in contact: contact = '<a href="mailto:' + contact + '">' + contact + '</a>'
-(A / "privacy.html").write_text((here / "local" / "privacy.html").read_text(encoding="utf-8").replace("@@CONTACT@@", contact or "App Store の このアプリのページにある「Appサポート」から ご連絡ください。"), encoding="utf-8")
+if contact.startswith("<a"): contact = "お問い合わせフォーム：" + contact if "mailto:" not in contact else "メール：" + contact
+for page in ("privacy.html", "support.html"):   # プライバシーポリシーと サポートページ（App Store に のせる URL）
+    (A / page).write_text((here / "local" / page).read_text(encoding="utf-8").replace("@@CONTACT@@", contact or "お問い合わせフォームは じゅんび中です。"), encoding="utf-8")
 left = [u for u in re.findall(r"https://[^'\"\s)]+", lq) if "creativecommons" not in u and "commons.wikimedia" not in u and "script.google" not in u]
 print("app: のこった外部URL", sorted(set(left))[:10])
 amf = dict(mf); amf["start_url"] = "./"; amf["scope"] = "./"

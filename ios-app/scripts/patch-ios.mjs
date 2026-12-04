@@ -14,5 +14,18 @@ add('NSHealthUpdateUsageDescription', '<string>このアプリは ヘルスケ�
 add('NSPhotoLibraryUsageDescription', '<string>体重計や 体組成アプリの 画面の 写真から 数字を 読みとります。写真は スマホの外に 送りません。</string>');
 add('NSCameraUsageDescription', '<string>体重計の 画面を 撮って 数字を 読みとります。写真は スマホの外に 送りません。</string>');
 s = s.replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, '$1筋トレクエスト$2');
+// 画面は たて向きだけ（よこ向きの レイアウトは 作っていない）。iPad 用の 向きの 設定は けす
+const portrait = '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>';
+s = s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*)<array>[\s\S]*?<\/array>/, '$1' + portrait);
+s = s.replace(/\s*<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>[\s\S]*?<\/array>/, '');
 writeFileSync(f, s);
 console.log('Info.plist を なおしました');
+
+// iPhone 専用にする（iPad の スクリーンショットが いらなくなる）
+const pj = join(here, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj');
+if (existsSync(pj)) {
+  let p = readFileSync(pj, 'utf8');
+  p = p.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;');
+  writeFileSync(pj, p);
+  console.log('iPhone 専用に しました');
+}
