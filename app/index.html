@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="筋トレクエスト">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_LOCAL = true; window.QS_BUILD = "7adc613685";
+<script>window.QS_STANDALONE = true; window.QS_DIST = true; window.QS_LOCAL = true; window.QS_BUILD = "e81976c895";
 // あたらしい版が でていたら 読みなおす（ホーム画面のアプリは 古いページを おぼえたままに なりやすいので）。
 // version.json は キャッシュを使わずに読み、ちがえば ?v=版 を つけて 読みなおす。入力中（ダイアログが開いている）は しない
 (function () {
@@ -1026,9 +1026,8 @@ var QSWeb = (function () {
     PLAYER_NAME: 'ぼうけんしゃ', TIMEZONE: 'Asia/Tokyo',
     KEEP_DAYS: 7, DECAY_PER_DAY: 0.05, CURVE_A: 15.9, CURVE_P: 1.5, MAX_LV: 999,
     TREND_DAYS: 30,
-    // 称号（総合Lvで決まる）。スプシ『ドラクエ風ステータス・EXP』の称号テーブル（必要Lv／称号）が読めればそちらを使う
-    TITLES: [[1, 'みならい冒険者'], [10, 'かけだし武闘家'], [20, '歴戦の戦士'], [30, '剛腕バトルマスター'], [40, '無敵のパラディン'], [50, '神域のゴッドハンド'],
-      [70, '鋼の覇王'], [100, '伝説の筋肉勇者'], [150, '天を突く巨人'], [200, '大地を揺らす豪傑'], [300, '星をも砕く拳聖'], [500, '神話に刻まれし者'], [700, '天地創造の筋神'], [999, '筋肉の神（カンスト）']],
+    // 称号（総合Lvで決まる。Lv100までは10ごと、Lv300までは20ごと）。スプシの称号テーブル（必要Lv／称号）が読めれば、名前の上書きと追加に使う
+    TITLES: [[1, 'みならい冒険者'], [10, 'かけだし武闘家'], [20, '歴戦の戦士'], [30, '剛腕バトルマスター'], [40, '無敵のパラディン'], [50, '神域のゴッドハンド'], [60, '不屈のグラディエーター'], [70, '鋼の覇王'], [80, '雷鳴のバーサーカー'], [90, '竜をも投げる豪腕'], [100, '伝説の筋肉勇者'], [120, '鋼鉄のタイタン'], [140, '不動の守護神'], [160, '天を突く巨人'], [180, '嵐を呼ぶ拳豪'], [200, '大地を揺らす豪傑'], [220, '山を持ち上げる者'], [240, '海を割る剛力'], [260, '雲をつかむ巨腕'], [280, '太陽を背負う覇者'], [300, '星をも砕く拳聖'], [500, '神話に刻まれし者'], [700, '天地創造の筋神'], [999, '筋肉の神（カンスト）']],
     JOBS: { '肩': '鉄壁の盾兵', '胸': '重装の騎士', '背中': '鬼背の拳士', '腕': '剛腕の剣士', '脚': '大地の守護者', '腹筋': '鋼の体幹師' },
     UPPER_JOB: '万能の勇者', UPPER_JOB_MIN_LV: 10, UPPER_JOB_BALANCE: 0.5
   };
@@ -1123,7 +1122,13 @@ var QSWeb = (function () {
         if (isNaN(lv) || !name) break;
         t.push([lv, name]);
       }
-      if (t.length) C.TITLES = t;
+      // スプシの表は 名前の上書きと 追加に つかう（アプリの 称号は ふやしたので、スプシの 表が 古くても 新しい 称号は 出る）
+      if (t.length) {
+        var map = {}; C.TITLES.forEach(function (x) { map[x[0]] = x[1]; });
+        var where = {}; C.TITLES.forEach(function (x) { where[x[1]] = x[0]; });
+        t.forEach(function (x) { if (where[x[1]] != null && where[x[1]] !== x[0]) return; map[x[0]] = x[1]; });   // 古い表で レベルが ちがう だけの 称号は アプリの ほうを つかう
+        C.TITLES = Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).map(function (l) { return [l, map[l]]; });
+      }
       break;
     }
   }
